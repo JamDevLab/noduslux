@@ -1,0 +1,21 @@
+{
+ "version": "0.3.0",
+ "files": [
+  {
+   "offset": "0x1000",
+   "file": "bootloader.bin"
+  },
+  {
+   "offset": "0x8000",
+   "file": "partition-table.bin"
+  },
+  {
+   "offset": "0xd000",
+   "file": "ota_data_initial.bin"
+  },
+  {
+   "offset": "0x10000",
+   "file": "noduslux.bin"
+  }
+ ]
+}

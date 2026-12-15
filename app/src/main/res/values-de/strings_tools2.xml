@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wake-on-LAN: gespeicherte Geräte -->
+    <string name="wol_name">Name (optional)</string>
+    <string name="wol_save">Gerät speichern</string>
+    <string name="wol_saved_title">Gespeicherte Geräte</string>
+    <string name="wol_saved_empty">Noch nichts gespeichert. Formular ausfüllen und „Gerät speichern“ tippen.</string>
+    <string name="wol_wake">Aufwecken</string>
+    <string name="wol_edit">Bearbeiten</string>
+    <string name="wol_delete">Löschen</string>
+
+    <!-- Speedtest: Anbieter -->
+    <string name="speed_provider">Anbieter</string>
+    <string name="speed_both">Download und Upload</string>
+    <string name="speed_down_only">Nur Download</string>
+    <string name="speed_change">Anbieter wechseln</string>
+    <string name="speed_close">Liste schließen</string>
+    <string name="speed_group_cloudflare">Cloudflare</string>
+    <string name="speed_group_librespeed">LibreSpeed (öffentliche Server)</string>
+    <string name="speed_group_files">Testdateien (nur Download)</string>
+    <string name="speed_no_upload">nicht unterstützt</string>
+
+    <!-- MQTT-Baum -->
+    <string name="mqtt_view_list">Liste</string>
+    <string name="mqtt_view_tree">Baum</string>
+    <string name="mqtt_topics">Topics (%1$d)</string>
+    <string name="mqtt_node_count">%1$d Nachrichten</string>
+    <string name="mqtt_expanded">aufgeklappt</string>
+    <string name="mqtt_collapsed">zugeklappt</string>
+    <string name="mqtt_tree_full">Der Baum fasst höchstens %1$d Topics; %2$d Nachrichten weiterer Topics sind darin nicht enthalten.</string>
+
+    <!-- HTTP-Anfrage-Editor -->
+    <string name="http_params">Parameter</string>
+    <string name="http_req_headers">Header</string>
+    <string name="http_req_body">Inhalt</string>
+    <string name="http_auth">Anmeldung</string>
+    <string name="http_options">Optionen</string>
+    <string name="http_key">Schlüssel</string>
+    <string name="http_value">Wert</string>
+    <string name="http_add_row">Zeile hinzufügen</string>
+    <string name="http_remove_row">Zeile entfernen</string>
+    <string name="http_row_enabled">Zeile verwenden</string>
+    <string name="http_body_none">Keiner</string>
+    <string name="http_body_raw">Text</string>
+    <string name="http_body_json">JSON</string>
+    <string name="http_body_form">Form</string>
+    <string name="http_body_no_method">%1$s-Anfragen werden ohne Inhalt gesendet.</string>
+    <string name="http_content_type">Content-Type: %1$s (außer du setzt den Header selbst)</string>
+    <string name="http_auth_none">Keine</string>
+    <string name="http_auth_basic">Basic</string>
+    <string name="http_auth_bearer">Bearer</string>
+    <string name="http_token">Token</string>
+    <string name="http_auth_hint">Zugangsdaten bleiben nur im Arbeitsspeicher und werden nicht gespeichert.</string>
+    <string name="http_follow">Weiterleitungen folgen</string>
+    <string name="http_timeout">Zeitlimit (Sekunden)</string>
+    <string name="http_total">Gesamtzeit</string>
+    <string name="http_size">Größe</string>
+    <string name="http_bytes">Bytes</string>
+    <string name="http_copy">Kopieren</string>
+    <string name="http_json_pretty">JSON, formatiert</string>
+    <string name="http_raw">Wie empfangen</string>
+    <string name="http_truncated">Gekürzt: Die Antwort wird bis 512 KB gelesen und bis 20.000 Zeichen angezeigt.</string>
+</resources>

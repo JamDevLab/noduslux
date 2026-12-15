@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oui_random">Random/private address</string>
+
+    <string name="tool_mqtt">MQTT client</string>
+    <string name="tool_mqtt_summary">Watch the messages of an MQTT broker</string>
+    <string name="tile_mqtt">MQTT</string>
+    <string name="mqtt_user">User</string>
+    <string name="mqtt_password">Password</string>
+    <string name="mqtt_topic">Topic</string>
+    <string name="mqtt_connect">Connect</string>
+    <string name="mqtt_connecting">Connecting …</string>
+    <string name="mqtt_connected">Connected · %1$d messages</string>
+    <string name="mqtt_messages">Messages (%1$d)</string>
+    <string name="mqtt_retained">retained</string>
+    <string name="mqtt_hex">binary (hex)</string>
+    <string name="mqtt_publish">Publish once</string>
+    <string name="mqtt_payload">Payload</string>
+    <string name="mqtt_publish_once">Publish</string>
+    <string name="mqtt_refused">Broker refused the connection: %1$s</string>
+    <string name="mqtt_not_connected">Not connected.</string>
+    <string name="mqtt_bad_topic">Enter a topic without # or +.</string>
+    <string name="mqtt_hint">Subscribes with QoS 1 and shows the newest 200 messages. The password is not saved.</string>
+
+    <string name="tool_snmp">SNMP</string>
+    <string name="tool_snmp_summary">Read system data and interfaces of a device</string>
+    <string name="tile_snmp">SNMP</string>
+    <string name="snmp_community">Community</string>
+    <string name="snmp_system">System</string>
+    <string name="snmp_interfaces">Interfaces</string>
+    <string name="snmp_oid">OID</string>
+    <string name="snmp_get">Get</string>
+    <string name="snmp_walk">Walk</string>
+    <string name="snmp_result">Result (%1$d)</string>
+    <string name="snmp_empty">Nothing found under this OID.</string>
+    <string name="snmp_invalid_oid">Enter an OID like 1.3.6.1.2.1.1.1.0.</string>
+    <string name="snmp_timeout">No answer within 3 seconds. Check host, community and that SNMP is enabled.</string>
+    <string name="snmp_bad_reply">The answer did not match the request.</string>
+    <string name="snmp_error">The device reported SNMP error %1$s.</string>
+    <string name="snmp_hint">Read-only: GET and GETNEXT over UDP 161 (v1 and v2c). The community is sent in clear text.</string>
+</resources>

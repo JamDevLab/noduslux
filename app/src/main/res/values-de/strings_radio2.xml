@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WLAN-Analyzer -->
+    <string name="wifi_view_list">Liste</string>
+    <string name="wifi_view_channels">Kanäle</string>
+    <string name="wifi_location_settings">Standorteinstellungen öffnen</string>
+    <string name="wifi_off">WLAN ist ausgeschaltet, deshalb gibt es nichts zu scannen. Schalte es in den Systemeinstellungen ein.</string>
+    <string name="wifi_no_results">Noch keine Netze. Prüfe, ob der Standort an und die Berechtigung erteilt ist, und tippe auf Aktualisieren.</string>
+    <string name="wifi_age_s">Neuestes Scan-Ergebnis ist %1$d s alt</string>
+    <string name="wifi_age_min">Neuestes Scan-Ergebnis ist %1$d min alt (Android begrenzt Scans)</string>
+    <string name="wifi_ch_title">Kanäle %1$s</string>
+    <string name="wifi_ch_tip">Empfohlener Kanal: %1$d (wenigste Störungen)</string>
+    <string name="wifi_ch_tip_none">Für dieses Band gibt es keinen Kanal-Tipp.</string>
+    <plurals name="wifi_ch_line">
+        <item quantity="one">%1$d Netz · stärkstes %2$d dBm</item>
+        <item quantity="other">%1$d Netze · stärkstes %2$d dBm</item>
+    </plurals>
+    <string name="wifi_ch_empty">keine Netze</string>
+    <string name="wifi_ch_recommended">empfohlen</string>
+    <string name="wifi_ch_row_desc">Kanal %1$d, %2$s</string>
+    <string name="wifi_graph_label_own">%1$s (eigenes)</string>
+
+    <!-- BLE -->
+    <string name="ble_find_hint">Geh umher: wärmer heißt, das Signal wird stärker.</string>
+    <string name="wifi_mesh_nodes">Mesh / mehrere Zugangspunkte: %1$d Knoten</string>
+    <string name="wifi_roaming_some">Roaming-Helfer; es fehlen: %1$s</string>
+    <string name="wifi_roaming_none">Roaming: keines von 802.11k/v/r angekündigt</string>
+    <string name="tool_roaming">Roaming-Test</string>
+    <string name="tool_roaming_summary">Durchlaufen und sehen, wann das Handy den Zugangspunkt wechselt</string>
+    <string name="roam_permission">Die BSSID des Zugangspunkts ist nur mit der Standortberechtigung sichtbar.</string>
+    <string name="roam_start">Test starten</string>
+    <string name="roam_hint">Starten und dann durch die Wohnung gehen, von Raum zu Raum. Der Test liest die Verbindung einmal pro Sekunde und endet nach 30 Minuten, beim Stoppen oder wenn du den Bildschirm verlässt.</string>
+    <string name="roam_now">Aktuelle Verbindung</string>
+    <string name="roam_not_connected">Gerade nicht mit dem WLAN verbunden.</string>
+    <string name="roam_ap">Zugangspunkt</string>
+    <string name="roam_signal">Signal</string>
+    <string name="roam_speed">Verbindungsgeschwindigkeit</string>
+    <string name="roam_freq">Frequenz</string>
+    <string name="roam_unknown_ap">Zugangspunkt</string>
+    <string name="roam_chart">Signal im Zeitverlauf</string>
+    <string name="roam_chart_desc">Signaldiagramm mit %1$d Messungen, %2$d Roaming-Wechseln und %3$d Zugangspunkten. Buchstaben markieren die Zugangspunkte.</string>
+    <string name="roam_seconds">%1$d s</string>
+    <string name="roam_events">Roaming-Wechsel: %1$d</string>
+    <string name="roam_none">Noch kein Wechsel des Zugangspunkts.</string>
+    <string name="roam_event_rssi">%1$s auf %2$s dBm</string>
+    <string name="roam_seamless">ohne Lücke</string>
+    <string name="roam_gap">%1$.1f s ohne Verbindung</string>
+</resources>

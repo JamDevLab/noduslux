@@ -1,0 +1,40 @@
+# Local tooling, notes and Claude Code settings
+.tools/
+node_modules/
+.venv/
+.claude/
+.mcp.json
+PLAN.md
+private/
+konzept.txt
+
+# Secrets and local data
+.env
+*.jks
+*.keystore
+keystore.properties
+
+# OS files (WSL copies from Windows)
+.DS_Store
+*:Zone.Identifier
+*.log
+
+# Gradle and Android
+.gradle/
+build/
+*/build/
+.kotlin/
+local.properties
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+
+# ESP-IDF (firmware/)
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wi-Fi analyzer -->
+    <string name="wifi_view_list">List</string>
+    <string name="wifi_view_channels">Channels</string>
+    <string name="wifi_location_settings">Open location settings</string>
+    <string name="wifi_off">Wi-Fi is switched off, so there is nothing to scan. Switch it on in the system settings.</string>
+    <string name="wifi_no_results">No networks yet. Check that location is on and the permission is granted, then tap Refresh.</string>
+    <string name="wifi_age_s">Newest scan result is %1$d s old</string>
+    <string name="wifi_age_min">Newest scan result is %1$d min old (Android limits scans)</string>
+    <string name="wifi_ch_title">Channels %1$s</string>
+    <string name="wifi_ch_tip">Recommended channel: %1$d (least interference)</string>
+    <string name="wifi_ch_tip_none">No channel tip for this band.</string>
+    <plurals name="wifi_ch_line">
+        <item quantity="one">%1$d network · strongest %2$d dBm</item>
+        <item quantity="other">%1$d networks · strongest %2$d dBm</item>
+    </plurals>
+    <string name="wifi_ch_empty">no networks</string>
+    <string name="wifi_ch_recommended">recommended</string>
+    <string name="wifi_ch_row_desc">Channel %1$d, %2$s</string>
+    <string name="wifi_graph_label_own">%1$s (own)</string>
+
+    <!-- BLE -->
+    <string name="ble_find_hint">Walk around: warmer means the signal gets stronger.</string>
+    <string name="wifi_mesh_nodes">Mesh / several access points: %1$d nodes</string>
+    <string name="wifi_roaming_some">Roaming helpers; missing: %1$s</string>
+    <string name="wifi_roaming_none">Roaming: none of 802.11k/v/r announced</string>
+    <string name="tool_roaming">Roaming test</string>
+    <string name="tool_roaming_summary">Walk around and see when the phone switches access points</string>
+    <string name="roam_permission">The BSSID of the access point is only visible with the location permission.</string>
+    <string name="roam_start">Start test</string>
+    <string name="roam_hint">Start, then walk through the home, from room to room. The test reads the connection once a second and stops after 30 minutes, or when you stop it or leave the screen.</string>
+    <string name="roam_now">Connection now</string>
+    <string name="roam_not_connected">Not connected to Wi-Fi right now.</string>
+    <string name="roam_ap">Access point</string>
+    <string name="roam_signal">Signal</string>
+    <string name="roam_speed">Link speed</string>
+    <string name="roam_freq">Frequency</string>
+    <string name="roam_unknown_ap">Access point</string>
+    <string name="roam_chart">Signal over time</string>
+    <string name="roam_chart_desc">Signal chart with %1$d samples, %2$d roaming events and %3$d access points. Letters mark the access points.</string>
+    <string name="roam_seconds">%1$d s</string>
+    <string name="roam_events">Roaming events: %1$d</string>
+    <string name="roam_none">No change of access point yet.</string>
+    <string name="roam_event_rssi">%1$s to %2$s dBm</string>
+    <string name="roam_seamless">no gap</string>
+    <string name="roam_gap">%1$.1f s without connection</string>
+</resources>

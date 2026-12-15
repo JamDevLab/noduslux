@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wake-on-LAN: saved devices -->
+    <string name="wol_name">Name (optional)</string>
+    <string name="wol_save">Save device</string>
+    <string name="wol_saved_title">Saved devices</string>
+    <string name="wol_saved_empty">Nothing saved yet. Fill in the form and tap “Save device”.</string>
+    <string name="wol_wake">Wake</string>
+    <string name="wol_edit">Edit</string>
+    <string name="wol_delete">Delete</string>
+
+    <!-- Speed test: providers -->
+    <string name="speed_provider">Provider</string>
+    <string name="speed_both">Download and upload</string>
+    <string name="speed_down_only">Download only</string>
+    <string name="speed_change">Change provider</string>
+    <string name="speed_close">Close list</string>
+    <string name="speed_group_cloudflare">Cloudflare</string>
+    <string name="speed_group_librespeed">LibreSpeed (public servers)</string>
+    <string name="speed_group_files">Test files (download only)</string>
+    <string name="speed_no_upload">not supported</string>
+
+    <!-- MQTT tree -->
+    <string name="mqtt_view_list">List</string>
+    <string name="mqtt_view_tree">Tree</string>
+    <string name="mqtt_topics">Topics (%1$d)</string>
+    <string name="mqtt_node_count">%1$d messages</string>
+    <string name="mqtt_expanded">expanded</string>
+    <string name="mqtt_collapsed">collapsed</string>
+    <string name="mqtt_tree_full">The tree holds at most %1$d topics; %2$d messages for further topics are not shown in it.</string>
+
+    <!-- HTTP request editor -->
+    <string name="http_params">Params</string>
+    <string name="http_req_headers">Headers</string>
+    <string name="http_req_body">Body</string>
+    <string name="http_auth">Auth</string>
+    <string name="http_options">Options</string>
+    <string name="http_key">Key</string>
+    <string name="http_value">Value</string>
+    <string name="http_add_row">Add row</string>
+    <string name="http_remove_row">Remove row</string>
+    <string name="http_row_enabled">Use this row</string>
+    <string name="http_body_none">None</string>
+    <string name="http_body_raw">Text</string>
+    <string name="http_body_json">JSON</string>
+    <string name="http_body_form">Form</string>
+    <string name="http_body_no_method">%1$s requests are sent without a body.</string>
+    <string name="http_content_type">Content-Type: %1$s (unless you set the header yourself)</string>
+    <string name="http_auth_none">None</string>
+    <string name="http_auth_basic">Basic</string>
+    <string name="http_auth_bearer">Bearer</string>
+    <string name="http_token">Token</string>
+    <string name="http_auth_hint">Credentials are only kept in memory and are not saved.</string>
+    <string name="http_follow">Follow redirects</string>
+    <string name="http_timeout">Timeout (seconds)</string>
+    <string name="http_total">Total time</string>
+    <string name="http_size">Size</string>
+    <string name="http_bytes">bytes</string>
+    <string name="http_copy">Copy</string>
+    <string name="http_json_pretty">JSON, formatted</string>
+    <string name="http_raw">As received</string>
+    <string name="http_truncated">Shortened: the answer is read up to 512 KB and shown up to 20,000 characters.</string>
+</resources>

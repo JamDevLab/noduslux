@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oui_random">Zufällige/private Adresse</string>
+
+    <string name="tool_mqtt">MQTT-Client</string>
+    <string name="tool_mqtt_summary">Nachrichten eines MQTT-Brokers mitlesen</string>
+    <string name="tile_mqtt">MQTT</string>
+    <string name="mqtt_user">Benutzer</string>
+    <string name="mqtt_password">Passwort</string>
+    <string name="mqtt_topic">Topic</string>
+    <string name="mqtt_connect">Verbinden</string>
+    <string name="mqtt_connecting">Verbinde …</string>
+    <string name="mqtt_connected">Verbunden · %1$d Nachrichten</string>
+    <string name="mqtt_messages">Nachrichten (%1$d)</string>
+    <string name="mqtt_retained">retained</string>
+    <string name="mqtt_hex">binär (Hex)</string>
+    <string name="mqtt_publish">Einmal senden</string>
+    <string name="mqtt_payload">Inhalt</string>
+    <string name="mqtt_publish_once">Senden</string>
+    <string name="mqtt_refused">Der Broker hat die Verbindung abgelehnt: %1$s</string>
+    <string name="mqtt_not_connected">Nicht verbunden.</string>
+    <string name="mqtt_bad_topic">Gib ein Topic ohne # oder + ein.</string>
+    <string name="mqtt_hint">Abonniert mit QoS 1 und zeigt die neuesten 200 Nachrichten. Das Passwort wird nicht gespeichert.</string>
+
+    <string name="tool_snmp">SNMP</string>
+    <string name="tool_snmp_summary">Systemdaten und Schnittstellen eines Geräts lesen</string>
+    <string name="tile_snmp">SNMP</string>
+    <string name="snmp_community">Community</string>
+    <string name="snmp_system">System</string>
+    <string name="snmp_interfaces">Schnittstellen</string>
+    <string name="snmp_oid">OID</string>
+    <string name="snmp_get">Get</string>
+    <string name="snmp_walk">Walk</string>
+    <string name="snmp_result">Ergebnis (%1$d)</string>
+    <string name="snmp_empty">Unter dieser OID wurde nichts gefunden.</string>
+    <string name="snmp_invalid_oid">Gib eine OID wie 1.3.6.1.2.1.1.1.0 ein.</string>
+    <string name="snmp_timeout">Keine Antwort innerhalb von 3 Sekunden. Prüfe Host, Community und ob SNMP aktiviert ist.</string>
+    <string name="snmp_bad_reply">Die Antwort passte nicht zur Anfrage.</string>
+    <string name="snmp_error">Das Gerät meldete den SNMP-Fehler %1$s.</string>
+    <string name="snmp_hint">Nur lesend: GET und GETNEXT über UDP 161 (v1 und v2c). Die Community wird im Klartext gesendet.</string>
+</resources>

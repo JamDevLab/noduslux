@@ -1,0 +1,17 @@
+# Keep only the ecosystems the project uses (github-actions always).
+# Actions and base images are pinned by commit SHA / digest with the version
+# in a comment; Dependabot updates SHA, digest and comment together.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  # Uncomment what the project uses: Android gradle, Docker docker + npm or pip, Node npm, Python pip, Rust cargo, desktop app cargo (directory /src-tauri) + npm.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly

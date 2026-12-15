@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_whois">WHOIS</string>
+    <string name="tool_whois_summary">Owner and registry data of a domain or IP</string>
+    <string name="tool_publicip">Public IP</string>
+    <string name="tool_publicip_summary">Your address on the internet and its location</string>
+    <string name="tool_dnsbench">DNS benchmark</string>
+    <string name="tool_dnsbench_summary">Which DNS server answers fastest</string>
+    <string name="tile_dnsbench">DNS test</string>
+    <string name="tool_speedtest">Speed test</string>
+    <string name="tool_speedtest_summary">Download, upload and latency via Cloudflare</string>
+    <string name="tool_iperf">iperf3</string>
+    <string name="tool_iperf_summary">Throughput to an iperf3 server or TCP sink</string>
+
+    <string name="net_mbps">%1$s Mbit/s</string>
+    <string name="net_ms">%1$s ms</string>
+
+    <string name="whois_hint">Domain or IP address</string>
+    <string name="whois_start">Look up</string>
+    <string name="whois_server">Answered by %1$s</string>
+    <string name="whois_key_data">Key data</string>
+    <string name="whois_no_fields">No key data recognised, see the raw answer.</string>
+    <string name="whois_raw">Raw answer</string>
+    <string name="whois_registrar">Registrar</string>
+    <string name="whois_created">Created</string>
+    <string name="whois_expires">Expires</string>
+    <string name="whois_nameserver">Name servers</string>
+    <string name="whois_netname">Network name</string>
+    <string name="whois_org">Organization</string>
+    <string name="whois_country">Country</string>
+    <string name="whois_cidr">Range / CIDR</string>
+    <string name="whois_note">The query goes to whois.iana.org and then to the registry server it names. Port 43 is unencrypted.</string>
+
+    <string name="pip_check">Check</string>
+    <string name="pip_notice">This request goes to Cloudflare (cloudflare.com). Like every server, Cloudflare sees your public address.</string>
+    <string name="pip_address">Address</string>
+    <string name="pip_country">Country</string>
+    <string name="pip_colo">Cloudflare data center</string>
+    <string name="pip_warp">WARP</string>
+    <string name="pip_unreachable">Not reachable. This connection may have no %1$s.</string>
+
+    <string name="dnsb_system">System DNS</string>
+    <string name="dnsb_progress">Resolver %1$d of %2$d</string>
+    <string name="dnsb_median">Median</string>
+    <string name="dnsb_uncached">Random name (no cache)</string>
+    <string name="dnsb_failed">Failed queries</string>
+    <string name="dnsb_no_answer">No answer</string>
+    <string name="dnsb_hint">Five queries per server: three well-known names and two random names that no cache knows. Fastest server first. The queries go to every listed server, including public ones.</string>
+
+    <string name="speed_start">Start test</string>
+    <string name="speed_notice">The test runs against %1$s, a third party that sees your IP address. Each direction runs for 10 seconds; on a fast connection that moves several hundred MB, so mind your mobile data volume.</string>
+    <string name="speed_latency_phase">Measuring latency …</string>
+    <string name="speed_download_phase">Download …</string>
+    <string name="speed_upload_phase">Upload …</string>
+    <string name="speed_download">Download</string>
+    <string name="speed_upload">Upload</string>
+    <string name="speed_latency">Latency</string>
+    <string name="speed_jitter">Jitter</string>
+
+    <string name="iperf_host">Server</string>
+    <string name="iperf_port">Port</string>
+    <string name="iperf_upload">Upload</string>
+    <string name="iperf_download">Download</string>
+    <string name="iperf_sink">TCP sink</string>
+    <string name="iperf_start">Start</string>
+    <string name="iperf_running">Measuring …</string>
+    <string name="iperf_per_second">Per second</string>
+    <string name="iperf_second">Second %1$d</string>
+    <string name="iperf_result">Result</string>
+    <string name="iperf_hint">iperf3 client, TCP, one stream, 10 seconds. Download means the server sends (like -R). TCP sink only sends data to a port that discards it, for example an iperf2 server or the NodusLux ESP32 module (port 5001).</string>
+
+    <string name="error_iperf_busy">The iperf3 server is busy or refused the test.</string>
+    <string name="error_iperf_error">The iperf3 server reported an error.</string>
+    <string name="error_iperf_closed">The server closed the connection. Is it an iperf3 server?</string>
+    <string name="error_http_status">The server answered with an HTTP error.</string>
+    <string name="error_timeout">The server did not answer in time.</string>
+</resources>

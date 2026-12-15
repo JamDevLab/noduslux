@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_whois">WHOIS</string>
+    <string name="tool_whois_summary">Inhaber- und Registerdaten einer Domain oder IP</string>
+    <string name="tool_publicip">Öffentliche IP</string>
+    <string name="tool_publicip_summary">Deine Adresse im Internet und ihr Standort</string>
+    <string name="tool_dnsbench">DNS-Benchmark</string>
+    <string name="tool_dnsbench_summary">Welcher DNS-Server am schnellsten antwortet</string>
+    <string name="tile_dnsbench">DNS-Test</string>
+    <string name="tool_speedtest">Speedtest</string>
+    <string name="tool_speedtest_summary">Download, Upload und Latenz über Cloudflare</string>
+    <string name="tool_iperf">iperf3</string>
+    <string name="tool_iperf_summary">Durchsatz zu einem iperf3-Server oder TCP-Sink</string>
+
+    <string name="net_mbps">%1$s Mbit/s</string>
+    <string name="net_ms">%1$s ms</string>
+
+    <string name="whois_hint">Domain oder IP-Adresse</string>
+    <string name="whois_start">Abfragen</string>
+    <string name="whois_server">Antwort von %1$s</string>
+    <string name="whois_key_data">Eckdaten</string>
+    <string name="whois_no_fields">Keine Eckdaten erkannt, siehe Rohtext.</string>
+    <string name="whois_raw">Rohtext</string>
+    <string name="whois_registrar">Registrar</string>
+    <string name="whois_created">Erstellt</string>
+    <string name="whois_expires">Läuft ab</string>
+    <string name="whois_nameserver">Nameserver</string>
+    <string name="whois_netname">Netzname</string>
+    <string name="whois_org">Organisation</string>
+    <string name="whois_country">Land</string>
+    <string name="whois_cidr">Bereich / CIDR</string>
+    <string name="whois_note">Die Anfrage geht an whois.iana.org und dann an den dort genannten Registry-Server. Port 43 ist unverschlüsselt.</string>
+
+    <string name="pip_check">Prüfen</string>
+    <string name="pip_notice">Diese Anfrage geht an Cloudflare (cloudflare.com). Wie jeder Server sieht Cloudflare deine öffentliche Adresse.</string>
+    <string name="pip_address">Adresse</string>
+    <string name="pip_country">Land</string>
+    <string name="pip_colo">Cloudflare-Rechenzentrum</string>
+    <string name="pip_warp">WARP</string>
+    <string name="pip_unreachable">Nicht erreichbar. Diese Verbindung hat möglicherweise kein %1$s.</string>
+
+    <string name="dnsb_system">System-DNS</string>
+    <string name="dnsb_progress">Server %1$d von %2$d</string>
+    <string name="dnsb_median">Median</string>
+    <string name="dnsb_uncached">Zufallsname (ohne Cache)</string>
+    <string name="dnsb_failed">Fehlgeschlagene Anfragen</string>
+    <string name="dnsb_no_answer">Keine Antwort</string>
+    <string name="dnsb_hint">Fünf Anfragen pro Server: drei bekannte Namen und zwei Zufallsnamen, die kein Cache kennt. Der schnellste Server steht oben. Die Anfragen gehen an alle aufgeführten Server, auch an öffentliche.</string>
+
+    <string name="speed_start">Test starten</string>
+    <string name="speed_notice">Der Test läuft gegen %1$s, einen Drittanbieter, der deine IP-Adresse sieht. Jede Richtung läuft 10 Sekunden; bei schnellem Anschluss sind das mehrere hundert MB, achte also auf dein mobiles Datenvolumen.</string>
+    <string name="speed_latency_phase">Latenz wird gemessen …</string>
+    <string name="speed_download_phase">Download …</string>
+    <string name="speed_upload_phase">Upload …</string>
+    <string name="speed_download">Download</string>
+    <string name="speed_upload">Upload</string>
+    <string name="speed_latency">Latenz</string>
+    <string name="speed_jitter">Jitter</string>
+
+    <string name="iperf_host">Server</string>
+    <string name="iperf_port">Port</string>
+    <string name="iperf_upload">Upload</string>
+    <string name="iperf_download">Download</string>
+    <string name="iperf_sink">TCP-Sink</string>
+    <string name="iperf_start">Start</string>
+    <string name="iperf_running">Messung läuft …</string>
+    <string name="iperf_per_second">Pro Sekunde</string>
+    <string name="iperf_second">Sekunde %1$d</string>
+    <string name="iperf_result">Ergebnis</string>
+    <string name="iperf_hint">iperf3-Client, TCP, ein Stream, 10 Sekunden. Download heißt: Der Server sendet (wie -R). Der TCP-Sink sendet nur Daten an einen Port, der sie verwirft, zum Beispiel ein iperf2-Server oder das NodusLux-ESP32-Modul (Port 5001).</string>
+
+    <string name="error_iperf_busy">Der iperf3-Server ist belegt oder hat den Test abgelehnt.</string>
+    <string name="error_iperf_error">Der iperf3-Server meldet einen Fehler.</string>
+    <string name="error_iperf_closed">Der Server hat die Verbindung geschlossen. Ist es ein iperf3-Server?</string>
+    <string name="error_http_status">Der Server antwortete mit einem HTTP-Fehler.</string>
+    <string name="error_timeout">Der Server hat nicht rechtzeitig geantwortet.</string>
+</resources>

@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.contentDescription
@@ -105,7 +106,8 @@ fun HomeScreen(
         },
     ) { padding ->
         // Four tiles per row on phones (S24: ~384 dp); three when that leaves fewer empty cells in the last row.
-        val shown = tiles.count { it.visible }
+        val visible = remember(tiles) { tiles.filter { it.visible } }
+        val shown = visible.size
         val cols = if (shown % 4 == 0 || (4 - shown % 4) <= (3 - shown % 3) % 3) 4 else 3
         PullRefresh(onRefresh, Modifier.padding(padding)) { LazyVerticalGrid(
             columns = GridCells.Fixed(cols),
@@ -130,7 +132,7 @@ fun HomeScreen(
                     }
                 }
             }
-            items(tiles.filter { it.visible }, key = { it.tool.key }) { tile ->
+            items(visible, key = { it.tool.key }) { tile ->
                 TileBox(NodusIcons.of(tile.tool), stringResource(tile.tool.shortTitle())) { open(Screen.Tool(tile.tool)) }
             }
             if (known != null && showKnown) {
@@ -299,7 +301,8 @@ internal fun TileBox(
                 label,
                 style = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
                 maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
+                // 1 sp steps: the default 0.25 sp needs about twice the text layouts per tile.
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize, stepSize = 1.sp),
             )
         }
     }

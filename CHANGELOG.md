@@ -4,6 +4,18 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Home screen widget with the first four home tiles; a tap opens the tool.
+
+### Changed
+
+- Device scan and port scan are several times faster, and found devices appear in the list while the scan runs.
+- Bluetooth: the chosen device opens in a sheet so the list stays in place; tracker search and test beacon moved into the chip row.
+- Home tiles need less layout work, which helps with many tiles.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

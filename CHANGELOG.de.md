@@ -4,6 +4,18 @@
 
 Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Neu
+
+- Startbildschirm-Widget mit den ersten vier Kacheln der Startseite; ein Tipp öffnet das Werkzeug.
+
+### Geändert
+
+- Geräte-Scan und Port-Scan sind um ein Vielfaches schneller, gefundene Geräte erscheinen schon während des Scans in der Liste.
+- Bluetooth: Das gewählte Gerät öffnet sich in einem Sheet, die Liste bleibt an ihrem Platz; Tracker-Suche und Test-Beacon sitzen in der Chip-Zeile.
+- Die Kacheln der Startseite brauchen weniger Layout-Arbeit, das hilft bei vielen Kacheln.
+
 ## [0.1.0] - 2026-12-15
 
 ### Neu

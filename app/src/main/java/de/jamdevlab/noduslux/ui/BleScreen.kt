@@ -1,15 +1,13 @@
 package de.jamdevlab.noduslux.ui
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.Manifest
 import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,11 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -37,7 +31,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,41 +41,34 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.jamdevlab.noduslux.R
-import de.jamdevlab.noduslux.core.AddressHint
+import de.jamdevlab.noduslux.core.AppleKind
 import de.jamdevlab.noduslux.core.Ble
 import de.jamdevlab.noduslux.core.BleDevice
-import de.jamdevlab.noduslux.core.BleFilter
 import de.jamdevlab.noduslux.core.BleList
-import de.jamdevlab.noduslux.core.AppleKind
-import de.jamdevlab.noduslux.core.BleNames
 import de.jamdevlab.noduslux.core.BleSort
-import de.jamdevlab.noduslux.core.GattFormat
 import de.jamdevlab.noduslux.core.ToolId
-import de.jamdevlab.noduslux.ui.theme.NodusLux
 import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Bluetooth LE: radar, filter and sort chips, dense device rows, details of the chosen device, GATT explorer entry. */
+/** Bluetooth LE: radar, filter and sort chips, dense device rows, details of the chosen device in a sheet. */
 @Composable
 fun BleScreen(c: BleController, open: (Screen) -> Unit, onBack: (() -> Unit)?) {
     val permissions = if (Build.VERSION.SDK_INT >= 31) listOf(Manifest.permission.BLUETOOTH_SCAN)
@@ -102,16 +88,8 @@ fun BleScreen(c: BleController, open: (Screen) -> Unit, onBack: (() -> Unit)?) {
                 else TextButton(onClick = c::start) { Text(stringResource(R.string.ble_start)) }
             }
             c.error?.let { Text(if (it == "bluetooth_off") stringResource(R.string.ble_off) else it, color = MaterialTheme.colorScheme.error) }
-            selected?.let {
-                SelectedDevice(it, c, open)
-                RssiChartCard(c.rssiHistory.samples(it.address))
-                DeviceDetails(it, c.history[it.address].orEmpty(), c.detailsShown) { c.detailsShown = !c.detailsShown }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { open(Screen.Tool(ToolId.TRACKER)) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.ble_tracker_search), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-                OutlinedButton(onClick = { open(Screen.Tool(ToolId.BEACON)) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.ble_send_beacon), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-            }
-            FilterBar(c)
+            selected?.let { BleDetailSheet(it, c, open) }
+            FilterBar(c, open)
             val list = BleList.arrange(c.order, c.devices, c.filter, c.sort)
             if (list.isEmpty() && all.isNotEmpty()) Text(stringResource(R.string.ble_no_match), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (list.isNotEmpty()) DeviceList(list, selected?.address) { c.selected = it; c.finding = false }
@@ -151,10 +129,18 @@ private fun sortLabel(s: BleSort) = stringResource(
     },
 )
 
-/** Filter chips plus the sort menu in one horizontally scrolling row. */
+/** Tracker and beacon entries, the sort menu and filter chips in one horizontally scrolling row. */
 @Composable
-private fun FilterBar(c: BleController) {
+private fun FilterBar(c: BleController, open: (Screen) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        AssistChip(
+            onClick = { open(Screen.Tool(ToolId.TRACKER)) }, label = { Text(stringResource(R.string.ble_tracker_search), maxLines = 1) },
+            leadingIcon = { Icon(NodusIcons.Search, null, Modifier.size(18.dp)) },
+        )
+        AssistChip(
+            onClick = { open(Screen.Tool(ToolId.BEACON)) }, label = { Text(stringResource(R.string.ble_send_beacon), maxLines = 1) },
+            leadingIcon = { Icon(NodusIcons.Broadcast, null, Modifier.size(18.dp)) },
+        )
         val f = c.filter
         var menu by remember { mutableStateOf(false) }
         Box {
@@ -197,7 +183,7 @@ private fun SignalBars(rssi: Int) {
 
 /** Type line: appearance or beacon format, else what the Apple Continuity data reveals. */
 @Composable
-private fun deviceType(d: BleDevice): String? = d.typeName ?: d.apple?.let { a ->
+internal fun deviceType(d: BleDevice): String? = d.typeName ?: d.apple?.let { a ->
     a.model ?: stringResource(when (a.kind) {
         AppleKind.AUDIO -> R.string.ble_apple_audio
         AppleKind.WATCH -> R.string.ble_apple_watch
@@ -211,7 +197,7 @@ private fun deviceType(d: BleDevice): String? = d.typeName ?: d.apple?.let { a -
 }
 
 @Composable
-private fun deviceName(d: BleDevice) = d.name ?: stringResource(R.string.ble_unknown)
+internal fun deviceName(d: BleDevice) = d.name ?: stringResource(R.string.ble_unknown)
 
 @Composable
 private fun DeviceRow(d: BleDevice, stale: Boolean, chosen: Boolean, onClick: () -> Unit) {
@@ -254,122 +240,6 @@ private fun DeviceRow(d: BleDevice, stale: Boolean, chosen: Boolean, onClick: ()
             Text("${d.rssi} dBm", style = MaterialTheme.typography.labelLarge, color = textColor)
             Text(stringResource(R.string.ble_approx_distance, dist), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-}
-
-/** Card of the chosen device; "Find" turns the signal into warmer/colder while you walk. */
-@Composable
-private fun SelectedDevice(d: BleDevice, c: BleController, open: (Screen) -> Unit) {
-    val onHero = NodusLux.extended.onHeroContainer
-    Card(
-        colors = CardDefaults.cardColors(containerColor = NodusLux.extended.heroContainer, contentColor = onHero),
-        shape = RoundedCornerShape(22.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    Text(deviceName(d), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(listOfNotNull(deviceType(d), d.company).joinToString(" · ").ifEmpty { "BLE" }, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                }
-                Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
-                    Text("${d.rssi}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text(
-                        "dBm · " + stringResource(R.string.ble_approx_distance, String.format(Locale.getDefault(), "%.0f", d.distanceMeters.coerceAtLeast(1.0))),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-            }
-            if (c.finding) {
-                val t = Ble.trend(d.previousRssi, d.rssi)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (t > 0) NodusIcons.Up else if (t < 0) NodusIcons.Down else NodusIcons.Offline, null, Modifier.size(28.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(if (t > 0) R.string.ble_warmer else if (t < 0) R.string.ble_colder else R.string.ble_same),
-                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                    )
-                }
-                Text(stringResource(R.string.ble_find_hint), style = MaterialTheme.typography.bodySmall)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val colors = ButtonDefaults.buttonColors(containerColor = onHero, contentColor = NodusLux.extended.heroContainer)
-                Button(
-                    onClick = { c.finding = !c.finding; if (c.finding && !c.running) c.start() },
-                    colors = colors, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(if (c.finding) R.string.ble_find_stop else R.string.ble_find), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-                if (d.connectable) OutlinedButton(
-                    onClick = { open(Screen.Tool(ToolId.GATT, d.address)) },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = onHero),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(stringResource(R.string.ble_connect), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-            }
-        }
-    }
-}
-
-/** Everything the advertisement says about the chosen device. */
-@Composable
-private fun DeviceDetails(d: BleDevice, history: List<Int>, shown: Boolean, onToggle: () -> Unit) {
-    OutlinedCard(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        modifier = Modifier.fillMaxWidth().animateContentSize(),
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onToggle), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.ble_details), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
-                Icon(if (shown) NodusIcons.Up else NodusIcons.Down, null)
-            }
-            if (!shown) return@Column
-            val hint = when (Ble.addressHint(d.address)) {
-                AddressHint.PRIVATE -> stringResource(R.string.ble_addr_private)
-                AddressHint.STATIC -> stringResource(R.string.ble_addr_static)
-                AddressHint.UNKNOWN -> null
-            }
-            deviceType(d)?.let { KeyValue(stringResource(R.string.ble_d_type), it) }
-            KeyValue(stringResource(R.string.ble_d_address), d.address)
-            hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            // IEEE vendor of the address; random addresses have none.
-            vendorOf(d.address, skipRandom = true)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            d.companyId?.let { KeyValue(stringResource(R.string.ble_d_company), (BleNames.company(it) ?: "?") + " (0x%04X)".format(it)) }
-            d.txPower?.let { KeyValue(stringResource(R.string.ble_d_tx), "$it dBm") }
-            d.intervalMs?.let { KeyValue(stringResource(R.string.ble_d_interval), stringResource(R.string.ble_interval_value, it)) }
-            if (d.serviceUuids.isNotEmpty()) {
-                Text(stringResource(R.string.ble_d_services), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                d.serviceUuids.forEach { u ->
-                    Text(BleNames.service(u)?.let { "$it (${BleNames.shortText(u)})" } ?: BleNames.shortText(u), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-            if (history.size >= 2) {
-                Text(stringResource(R.string.ble_d_history), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Sparkline(history)
-            }
-            d.raw?.takeIf { it.isNotEmpty() }?.let {
-                Text(stringResource(R.string.ble_d_raw), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                SelectionContainer { Text(GattFormat.hex(it), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
-            }
-        }
-    }
-}
-
-/** Last minute of the smoothed signal; the range is at least 10 dB so noise does not look like movement. */
-@Composable
-private fun Sparkline(values: List<Int>) {
-    val color = MaterialTheme.colorScheme.primary
-    val lo = values.min()
-    val hi = values.max()
-    val desc = stringResource(R.string.ble_history_desc, lo, hi)
-    Canvas(Modifier.fillMaxWidth().height(40.dp).semantics { contentDescription = desc }) {
-        val span = maxOf(hi - lo, 10).toFloat()
-        val mid = (hi + lo) / 2f
-        val path = Path()
-        values.forEachIndexed { i, v ->
-            val x = size.width * i / (values.size - 1)
-            val y = size.height / 2 - (v - mid) / span * size.height * 0.9f
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 

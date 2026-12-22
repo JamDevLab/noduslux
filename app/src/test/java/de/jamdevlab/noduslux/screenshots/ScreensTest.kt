@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import de.jamdevlab.noduslux.core.DeviceView
 import de.jamdevlab.noduslux.core.HostInfo
 import de.jamdevlab.noduslux.core.MdnsService
@@ -105,13 +106,15 @@ class ScreensTest {
         dns = listOf("192.168.1.1"),
     )
 
-    private fun shot(name: String, mode: ThemeMode = ThemeMode.LIGHT, after: () -> Unit = {}, content: @Composable () -> Unit) {
+    /** [screen] captures every window, needed for bottom sheets (they are separate windows). */
+    private fun shot(name: String, mode: ThemeMode = ThemeMode.LIGHT, after: () -> Unit = {}, screen: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent { NodusLuxTheme(mode = mode) { content() } }
         compose.waitForIdle()
         // Sample data is set after the first frame, because the screens load real (empty) data on start.
         after()
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage(if (name.startsWith("docs/")) "../$name.png" else "build/screens/$name.png")
+        val path = if (name.startsWith("docs/")) "../$name.png" else "build/screens/$name.png"
+        if (screen) captureScreenRoboImage(path) else compose.onRoot().captureRoboImage(path)
     }
 
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
@@ -183,7 +186,7 @@ class ScreensTest {
 
     @Test fun bleChart() {
         val c = bleController()
-        shot("ble-chart", after = { c.stop(); c.error = null }) { BleScreen(c, {}, {}) }
+        shot("ble-chart", after = { c.stop(); c.error = null }, screen = true) { BleScreen(c, {}, {}) }
     }
 
     private fun trackerController(): TrackerController {
@@ -230,22 +233,22 @@ class ScreensTest {
 
     @Test fun ble() {
         val c = bleController()
-        shot("ble", after = { c.stop(); c.error = null }) { BleScreen(c, {}, {}) }
+        shot("ble", after = { c.stop(); c.error = null }, screen = true) { BleScreen(c, {}, {}) }
     }
 
     @Test fun bleDark() {
         val c = bleController().apply { detailsShown = true }
-        shot("ble-dark", ThemeMode.DARK, after = { c.stop(); c.error = null }) { BleScreen(c, {}, {}) }
+        shot("ble-dark", ThemeMode.DARK, after = { c.stop(); c.error = null }, screen = true) { BleScreen(c, {}, {}) }
     }
 
     @Test fun bleList() {
         val c = bleController().apply { selected = null }
-        shot("ble-list", ThemeMode.DARK, after = { c.stop(); c.error = null }) { BleScreen(c, {}, {}) }
+        shot("ble-list", ThemeMode.DARK, after = { c.stop(); c.error = null }, screen = true) { BleScreen(c, {}, {}) }
     }
 
     @Test fun bleRadarSelected() {
         val c = bleController().apply { selected = "4C:11:22:33:44:01"; finding = false }
-        shot("ble-radar-selected", ThemeMode.DARK, after = { c.stop(); c.error = null }) { BleScreen(c, {}, {}) }
+        shot("ble-radar-selected", ThemeMode.DARK, after = { c.stop(); c.error = null }, screen = true) { BleScreen(c, {}, {}) }
     }
 
     // English dark shots for docs/ and the social preview (name "docs/..." is written relative to the repo root).
@@ -264,7 +267,7 @@ class ScreensTest {
     @Config(qualifiers = "en-w384dp-h832dp-mdpi")
     @Test fun docBle() {
         val c = bleController().apply { selected = "4C:11:22:33:44:01"; finding = false }
-        shot("docs/screenshots/en/3", ThemeMode.DARK, after = { c.stop(); c.error = null }) { BleScreen(c, {}, {}) }
+        shot("docs/screenshots/en/3", ThemeMode.DARK, after = { c.stop(); c.error = null }, screen = true) { BleScreen(c, {}, {}) }
     }
 
     @Config(qualifiers = "en-w384dp-h832dp-mdpi")
@@ -282,7 +285,7 @@ class ScreensTest {
 
     @Test fun bleFiltered() {
         val c = bleController().apply { filter = BleFilter(named = true, connectable = true); sort = BleSort.NAME }
-        shot("ble-filtered", after = { c.stop(); c.error = null }) { BleScreen(c, {}, {}) }
+        shot("ble-filtered", after = { c.stop(); c.error = null }, screen = true) { BleScreen(c, {}, {}) }
     }
 
     private fun gattController(): GattController {

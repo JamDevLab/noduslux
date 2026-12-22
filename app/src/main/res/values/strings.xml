@@ -344,4 +344,5 @@
     <string name="module_err_flash_sync">The ESP32 does not enter download mode. Hold the BOOT button, press EN/RST briefly, release BOOT and try again.</string>
     <string name="module_err_flash_verify">The written firmware does not match. Please install again.</string>
     <string name="module_err_usb_lost">The board disconnected from the phone. Try another cable; some phones cut the power when the ESP32 starts its radio.</string>
+    <string name="widget_quick_desc">Your first four home tiles for quick start</string>
 </resources>

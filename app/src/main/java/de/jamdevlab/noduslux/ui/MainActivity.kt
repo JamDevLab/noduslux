@@ -1,5 +1,7 @@
 package de.jamdevlab.noduslux.ui
 
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -54,6 +56,20 @@ class MainActivity : ComponentActivity() {
                 App(vm)
             }
         }
+        if (savedInstanceState == null) openFromWidget(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openFromWidget(intent)
+    }
+
+    private fun openFromWidget(intent: Intent) {
+        if (intent.action != QuickWidget.ACTION_OPEN_TOOL) return
+        val tool = ToolId.entries.firstOrNull { it.key == intent.getStringExtra(QuickWidget.EXTRA_TOOL) } ?: return
+        // Tab roots open as their tab, every other tool on top of the overview.
+        if (tool == ToolId.SCAN || tool == ToolId.BLE) vm.selectTab(Screen.Tool(tool))
+        else { vm.selectTab(Screen.Home); vm.open(Screen.Tool(tool)) }
     }
 }
 
@@ -71,6 +87,8 @@ private fun App(vm: AppViewModel) {
     val rootBack: (() -> Unit)? = if (isRoot) null else back
     // A connected module (info arrives with the handshake) earns the home card for good.
     val connected = vm.module.info != null
+    val appContext = LocalContext.current.applicationContext
+    LaunchedEffect(settings.tiles) { QuickWidget.refresh(appContext) }
     LaunchedEffect(connected) { if (connected && !settings.moduleSeen) vm.settings.update { it.copy(moduleSeen = true) } }
 
     Scaffold(

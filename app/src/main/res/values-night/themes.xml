@@ -4,4 +4,9 @@
         <item name="android:windowBackground">@color/window_background</item>
     </style>
     <color name="window_background">#FF0E1514</color>
+    <!-- Home screen widget (RemoteViews cannot read the Compose theme): surfaceContainer, surfaceContainerHigh, primary, onSurface from ui/theme/Color.kt. -->
+    <color name="widget_background">#FF1A2120</color>
+    <color name="widget_cell">#FF252B2A</color>
+    <color name="widget_icon">#FF81D5CB</color>
+    <color name="widget_text">#FFDDE4E2</color>
 </resources>

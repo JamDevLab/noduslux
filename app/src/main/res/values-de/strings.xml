@@ -343,4 +343,5 @@
     <string name="module_err_flash_sync">Der ESP32 geht nicht in den Flash-Modus. BOOT-Taste gedrückt halten, kurz EN/RST drücken, BOOT loslassen und erneut versuchen.</string>
     <string name="module_err_flash_verify">Die geschriebene Firmware stimmt nicht. Bitte noch einmal aufspielen.</string>
     <string name="module_err_usb_lost">Das Board hat sich vom Handy getrennt. Anderes Kabel probieren; manche Handys schalten den Strom ab, wenn der ESP32 seinen Funk startet.</string>
+    <string name="widget_quick_desc">Deine ersten vier Startseiten-Kacheln zum Schnellstart</string>
 </resources>

@@ -4,7 +4,7 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-22
 
 ### Added
 
@@ -43,4 +43,5 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - BLE: tapping a device no longer lands on another one (rows are keyed by address).
 - VPN check: full tunnel is detected by coverage of public addresses (for example a Tailscale exit node), excluded routes are skipped.
 
+[0.2.0]: https://github.com/JamDevLab/noduslux/releases/tag/v0.2.0
 [0.1.0]: https://github.com/JamDevLab/noduslux/releases/tag/v0.1.0

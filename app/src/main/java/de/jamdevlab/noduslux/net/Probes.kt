@@ -51,7 +51,9 @@ object Probes {
         }
     }.flowOn(Dispatchers.IO)
 
-    suspend fun tcp(host: InetAddress, port: Int, timeoutMs: Int): PortState = withContext(Dispatchers.IO) {
+    suspend fun tcp(host: InetAddress, port: Int, timeoutMs: Int): PortState = withContext(Dispatchers.IO) { tcpBlocking(host, port, timeoutMs) }
+
+    private fun tcpBlocking(host: InetAddress, port: Int, timeoutMs: Int): PortState =
         try {
             Socket().use { it.connect(InetSocketAddress(host, port), timeoutMs) }
             PortState.OPEN
@@ -63,13 +65,11 @@ object Probes {
         } catch (_: IOException) {
             PortState.FILTERED
         }
-    }
 
     fun scanPorts(host: InetAddress, ports: List<Int>, timeoutMs: Int = 700): Flow<Pair<Int, PortState>> = flow {
-        val limit = Semaphore(64)
         coroutineScope {
             ports.chunked(256).forEach { chunk ->
-                chunk.map { port -> async { limit.withPermit { port to tcp(host, port, timeoutMs) } } }
+                chunk.map { port -> async(scanIo) { port to tcpBlocking(host, port, timeoutMs) } }
                     .awaitAll()
                     .forEach { emit(it) }
             }
@@ -106,6 +106,14 @@ object Probes {
         }
     }
 
+    private const val SCAN_HOSTS = 32
+
+    /**
+     * Dispatchers.IO runs at most 64 blocking calls at once, which would cap a sweep at ~5 hosts in parallel.
+     * This view of the IO pool fits every probe of [SCAN_HOSTS] hosts (12 ports + ICMP each).
+     */
+    private val scanIo = Dispatchers.IO.limitedParallelism(SCAN_HOSTS * 14)
+
     /** Ports that answer on typical home devices; a refused connection also proves the host exists. */
     private val PROBE_PORTS = listOf(80, 443, 22, 445, 139, 53, 62078, 8080, 554, 9100, 7000, 8008)
 
@@ -113,29 +121,32 @@ object Probes {
      * Finds hosts in [subnet] without the ARP table (hidden since Android 10):
      * ICMP via isReachable plus TCP probes. Hosts that block both stay invisible.
      */
-    suspend fun scanSubnet(subnet: Subnet, onProgress: (done: Int, total: Int) -> Unit): List<ScanHit> = coroutineScope {
+    suspend fun scanSubnet(
+        subnet: Subnet,
+        onHit: (ScanHit) -> Unit = {},
+        onProgress: (done: Int, total: Int) -> Unit,
+    ): List<ScanHit> = coroutineScope {
         val hosts = subnet.hosts().toList()
-        val limit = Semaphore(48)
+        val limit = Semaphore(SCAN_HOSTS)
         var done = 0
         hosts.map { ip ->
-            async(Dispatchers.IO) {
-                limit.withPermit {
+            async(scanIo) {
+                val found = limit.withPermit {
                     val address = InetAddress.getByName(Ipv4.format(ip))
                     val t0 = System.nanoTime()
                     fun elapsed() = ((System.nanoTime() - t0) / 1_000_000).toInt()
+                    // ICMP runs next to the TCP probes, so a silent host costs 500 ms instead of 900.
+                    val icmp = async { if (runCatching { address.isReachable(500) }.getOrDefault(false)) elapsed() else null }
                     // Each probe notes when it answered; the fastest answer is the device's latency.
-                    val states = PROBE_PORTS.map { port -> async { val s = tcp(address, port, 400); Triple(port, s, elapsed()) } }.awaitAll()
-                        .map { (port, s, ms) -> Pair(port, s) to ms }
-                    var latency = states.filter { it.first.second != PortState.FILTERED }.minOfOrNull { it.second }
-                    if (latency == null) {
-                        val t1 = System.nanoTime()
-                        if (runCatching { address.isReachable(500) }.getOrDefault(false)) latency = ((System.nanoTime() - t1) / 1_000_000).toInt()
-                    }
-                    val answered = latency != null
+                    val states = PROBE_PORTS.map { port -> async { val s = tcpBlocking(address, port, 400); Triple(port, s, elapsed()) } }.awaitAll()
+                    val tcpLatency = states.filter { it.second != PortState.FILTERED }.minOfOrNull { it.third }
+                    val latency = tcpLatency.also { if (it != null) icmp.cancel() } ?: icmp.await()
                     synchronized(this@coroutineScope) { done++; onProgress(done, hosts.size) }
-                    if (!answered) null
-                    else ScanHit(address.hostAddress!!, reverseName(address), states.filter { it.first.second == PortState.OPEN }.map { it.first.first }, latency)
-                }
+                    latency?.let { Triple(address, states.filter { it.second == PortState.OPEN }.map { it.first }, it) }
+                } ?: return@async null
+                // Reverse DNS can hang for seconds; outside the permit it no longer holds up other hosts.
+                val (address, open, latency) = found
+                ScanHit(address.hostAddress!!, reverseName(address), open, latency).also { synchronized(this@coroutineScope) { onHit(it) } }
             }
         }.awaitAll().filterNotNull()
     }

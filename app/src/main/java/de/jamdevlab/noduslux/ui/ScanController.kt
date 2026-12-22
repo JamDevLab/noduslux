@@ -13,6 +13,7 @@ import de.jamdevlab.noduslux.core.KnownDevice
 import de.jamdevlab.noduslux.core.ProbeLine
 import de.jamdevlab.noduslux.net.DeviceQuery
 import de.jamdevlab.noduslux.core.LanNames
+import de.jamdevlab.noduslux.core.ScanHit
 import de.jamdevlab.noduslux.net.LanEnrich
 import de.jamdevlab.noduslux.core.DeviceView
 import de.jamdevlab.noduslux.core.Ipv4
@@ -75,9 +76,14 @@ class ScanController(
         error = null; running = true; progress = 0 to scanNet.hostCount.toInt()
         job = scope.launch {
             try {
-                val hits = Probes.scanSubnet(scanNet) { done, total -> progress = done to total }
                 val known = profiles.devices(key)
                 val now = System.currentTimeMillis()
+                // Found devices go online in the list while the sweep runs; stored only once it is done.
+                val live = mutableListOf<ScanHit>()
+                val hits = Probes.scanSubnet(
+                    scanNet,
+                    onHit = { live += it; devices = DeviceProfile.merge(known, live.toList(), now) },
+                ) { done, total -> progress = done to total }
                 val merged = DeviceProfile.merge(known, hits, now)
                 devices = merged
                 lastScan = now

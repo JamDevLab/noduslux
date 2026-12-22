@@ -118,8 +118,6 @@ class BleController(private val scope: CoroutineScope, private val scanner: BleS
         order = Ble.stableOrder(order, devices.mapValues { it.value.rssi })
         devices.forEach { (address, d) -> rssiHistory.add(address, now, d.rssi) }
         history = devices.mapValues { (address, d) -> (history[address].orEmpty() + d.rssi).takeLast(60) }
-        // The first choice is made once and then kept, so the card does not switch to another device.
-        if (selected == null) selected = order.firstOrNull()
     }
 
     override fun stop() { job?.cancel(); job = null; running = false }

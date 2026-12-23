@@ -4,6 +4,17 @@
 
 Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Neu
+
+- Port-Scan: Vorauswahl für alle 65535 Ports.
+- Offene Ports mit Weboberfläche öffnen sich per Tipp im Browser.
+
+### Geändert
+
+- Geräte-Scan und Port-Scan laufen weiter, wenn du zu einem anderen Bildschirm wechselst. Ein Punkt am Netzwerk-Tab zeigt einen laufenden Scan.
+
 ## [0.2.0] - 2026-12-22
 
 ### Neu

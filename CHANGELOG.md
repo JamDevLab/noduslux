@@ -4,6 +4,17 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Port scan: preset for all 65535 ports.
+- Open ports with a web interface open in the browser with a tap.
+
+### Changed
+
+- Device scan and port scan keep running when you switch to another screen. A badge on the Network tab shows a running scan.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

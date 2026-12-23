@@ -72,6 +72,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import de.jamdevlab.noduslux.R
 import de.jamdevlab.noduslux.core.Ipv4
@@ -422,16 +423,27 @@ fun PortsScreen(c: PortController, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
         )
-        TextButton(onClick = { c.spec = Ports.COMMON.keys.joinToString(",") }) { Text(stringResource(R.string.ports_common)) }
+        val common = remember { Ports.COMMON.keys.joinToString(",") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(c.spec == common, { c.spec = common }, { Text(stringResource(R.string.ports_common)) })
+            FilterChip(c.spec == Ports.ALL, { c.spec = Ports.ALL }, { Text(stringResource(R.string.ports_all)) })
+        }
         StartStop(c.running, c::start, c::stop, stringResource(R.string.ports_start))
         if (c.running) LinearProgressIndicator(progress = { c.progress }, modifier = Modifier.fillMaxWidth())
         ErrorLine(c.error)
         if (!c.running && c.progress >= 1f && c.results.isEmpty()) Text(stringResource(R.string.ports_none_open))
+        val uri = LocalUriHandler.current
         c.results.forEach { (port, _) ->
+            val url = Ports.browserUrl(c.host.trim(), port)
+            val openLabel = stringResource(R.string.ports_open_browser)
             ListItem(
                 headlineContent = { Text("$port") },
-                supportingContent = { Text(Ports.COMMON[port] ?: stringResource(R.string.ports_unknown_service)) },
-                trailingContent = { Text(stringResource(R.string.ports_open), color = MaterialTheme.colorScheme.primary) },
+                supportingContent = { Text(url ?: Ports.COMMON[port] ?: stringResource(R.string.ports_unknown_service)) },
+                trailingContent = {
+                    if (url != null) Icon(NodusIcons.External, openLabel, tint = MaterialTheme.colorScheme.primary)
+                    else Text(stringResource(R.string.ports_open), color = MaterialTheme.colorScheme.primary)
+                },
+                modifier = if (url == null) Modifier else Modifier.clickable(onClickLabel = openLabel) { runCatching { uri.openUri(url) } },
             )
         }
     }

@@ -7,6 +7,7 @@ Network diagnostics toolkit for Android, optionally extended by an ESP32 module 
 ```bash
 ./gradlew --offline testDebugUnitTest      # run before reporting anything as done
 ./gradlew --offline assembleDebug lintDebug
+./gradlew --offline assembleDev                    # test APK: minified like release, id de.jamdevlab.noduslux.dev, installs next to it
 ./gradlew --offline recordRoborazziDebug -Pscreenshots --tests '*ScreensTest*'   # screens to app/build/screens/
 node tools/make-social.mjs                  # regenerate docs/social-preview.png
 
@@ -34,7 +35,7 @@ tools/copy-firmware.sh                      # firmware/build -> app/src/main/ass
 
 ## Domain rules
 
-- Diagnosis only: no background services, no automation, nothing runs without a user action.
+- Diagnosis only: no background services, no automation, nothing runs without a user action. Leaving a tool stops it; only device and port scans (user-started, they end by themselves) keep running on other screens.
 - Android limits: no raw ICMP (use the system `ping`), no ARP table or foreign MAC addresses since Android 10, SSID and cell info need location permission, Wi-Fi scans are throttled (4 per 2 minutes).
 - Colors: semantic roles only, never hex in components. Status is never shown by color alone. One good/fair/poor scale (`core/Quality.kt`) for signal, latency, loss and utilization.
 

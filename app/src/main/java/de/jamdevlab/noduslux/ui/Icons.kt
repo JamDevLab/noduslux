@@ -48,6 +48,7 @@ object NodusIcons {
     )
     val Route = outline("route", "M6 19a2 2 0 1 0 0-4a2 2 0 1 0 0 4M18 9a2 2 0 1 0 0-4a2 2 0 1 0 0 4M6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8")
     val Copy = outline("copy", "M8 8h11v11H8zM5 16V5h11")
+    val External = outline("external", "M14 4h6v6M10 14 20 4M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5")
     val Grid = outline("grid", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z")
     val Up = outline("up", "M6 15l6-6 6 6")
     val Right = outline("right", "M9 6l6 6-6 6")

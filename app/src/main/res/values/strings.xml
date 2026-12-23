@@ -52,8 +52,10 @@
     <string name="scan_offline">offline</string>
     <string name="scan_forget">Forget devices of this network</string>
     <string name="ports_spec">Ports</string>
-    <string name="ports_spec_hint">For example 22, 80, 8000-8100 (at most 4096)</string>
+    <string name="ports_spec_hint">For example 22, 80, 8000-8100</string>
     <string name="ports_common">Common ports</string>
+    <string name="ports_all">All ports</string>
+    <string name="ports_open_browser">Open in browser</string>
     <string name="ports_start">Scan ports</string>
     <string name="ports_none_open">No open ports found.</string>
     <string name="ports_unknown_service">unknown service</string>

@@ -3,8 +3,8 @@ package de.jamdevlab.noduslux.core
 enum class PortState { OPEN, CLOSED, FILTERED }
 
 object Ports {
-    /** Upper bound for one scan, so a typo like "1-65535" on a slow link does not run for minutes. */
-    const val MAX_PORTS = 4096
+    /** Every TCP port: seconds against a LAN host that refuses closed ports, minutes against one that drops them. */
+    const val ALL = "1-65535"
 
     /** Well-known ports with a short service name; also the default scan list. */
     val COMMON: Map<Int, String> = linkedMapOf(
@@ -18,7 +18,7 @@ object Ports {
 
     /**
      * Parses "22, 80, 8000-8010" into a sorted, de-duplicated list.
-     * Returns null for invalid input or more than [MAX_PORTS] ports.
+     * Returns null for invalid input.
      */
     fun parseSpec(spec: String): List<Int>? {
         val result = sortedSetOf<Int>()
@@ -32,9 +32,17 @@ object Ports {
                 else -> return null
             }
             if (from !in 1..65535 || to !in 1..65535 || from > to) return null
-            if (result.size + (to - from + 1) > MAX_PORTS) return null
             result.addAll(from..to)
         }
         return result.toList().ifEmpty { null }
+    }
+
+    /**
+     * Address to open an open port in the browser: known web ports, and ports without a known service
+     * (often a web UI on 3000, 5000, 8000 ...). Null for services like SSH or SMB that a browser cannot use.
+     */
+    fun browserUrl(host: String, port: Int): String? {
+        val h = if (':' in host && !host.startsWith("[")) "[$host]" else host
+        return DeviceServices.webUrl(h, port, null) ?: if (port in COMMON) null else "http://$h:$port"
     }
 }

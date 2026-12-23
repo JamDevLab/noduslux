@@ -90,9 +90,19 @@ class PortsTest {
         assertNull(Ports.parseSpec("0"))
         assertNull(Ports.parseSpec("70000"))
         assertNull(Ports.parseSpec("90-80"))
-        assertNull(Ports.parseSpec("1-65535"))
+        assertEquals(65535, Ports.parseSpec(Ports.ALL)?.size)
         assertNull(Ports.parseSpec("abc"))
         assertNull(Ports.parseSpec(" "))
+    }
+
+    @Test
+    fun browserUrls() {
+        assertEquals("http://192.168.1.5", Ports.browserUrl("192.168.1.5", 80))
+        assertEquals("https://nas.local:8443", Ports.browserUrl("nas.local", 8443))
+        assertEquals("http://192.168.1.5:3000", Ports.browserUrl("192.168.1.5", 3000))
+        assertEquals("http://[fe80::1]:8080", Ports.browserUrl("fe80::1", 8080))
+        assertNull(Ports.browserUrl("192.168.1.5", 22))
+        assertNull(Ports.browserUrl("192.168.1.5", 445))
     }
 }
 

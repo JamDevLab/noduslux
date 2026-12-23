@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -30,6 +32,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import de.jamdevlab.noduslux.R
 import de.jamdevlab.noduslux.core.summarize
@@ -92,7 +96,7 @@ private fun App(vm: AppViewModel) {
     LaunchedEffect(connected) { if (connected && !settings.moduleSeen) vm.settings.update { it.copy(moduleSeen = true) } }
 
     Scaffold(
-        bottomBar = { if (isRoot) BottomBar(vm.current, vm::selectTab) },
+        bottomBar = { if (isRoot) BottomBar(vm.current, vm.scan.running, vm::selectTab) },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         // One saved state per back stack entry: scroll position and open sections come back with the screen.
@@ -177,7 +181,7 @@ private fun screenTransition(from: Int, to: Int, rtl: Boolean): ContentTransform
 
 /** Bottom bar: overview, LAN devices, Bluetooth, all tools. The ESP32 module is a card on the home screen. */
 @Composable
-private fun BottomBar(current: Screen, select: (Screen) -> Unit) {
+private fun BottomBar(current: Screen, scanning: Boolean, select: (Screen) -> Unit) {
     val tool = (current as? Screen.Tool)?.id
     NavigationBar {
         listOf(
@@ -190,7 +194,13 @@ private fun BottomBar(current: Screen, select: (Screen) -> Unit) {
             NavigationBarItem(
                 selected = selected,
                 onClick = { if (!selected) select(screen) },
-                icon = { Icon(icon, null) },
+                icon = {
+                    // A scan keeps running on other tabs; the badge says so (with text for screen readers).
+                    if (screen == Screen.Tool(ToolId.SCAN) && scanning) {
+                        val running = stringResource(R.string.nav_scan_running)
+                        BadgedBox(badge = { Badge(Modifier.semantics { contentDescription = running }) }) { Icon(icon, null) }
+                    } else Icon(icon, null)
+                },
                 label = { Text(stringResource(label)) },
             )
         }

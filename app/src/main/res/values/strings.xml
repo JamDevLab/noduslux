@@ -146,6 +146,7 @@
     <string name="vpn_routes">Routes</string>
     <string name="vpn_note">Android does not tell other apps which VPN app is running. The direct path is closed when "Block connections without VPN" is on.</string>
     <string name="nav_network">Network</string>
+    <string name="nav_scan_running">Scan running</string>
     <string name="nav_bluetooth">Bluetooth</string>
     <string name="home_module_hint">Open module</string>
     <string name="nav_overview">Overview</string>

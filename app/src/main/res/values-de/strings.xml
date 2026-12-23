@@ -145,6 +145,7 @@
     <string name="vpn_routes">Routen</string>
     <string name="vpn_note">Welche VPN-App läuft, verrät Android nicht. Der Direktweg ist gesperrt, wenn „Verbindungen ohne VPN blockieren“ an ist.</string>
     <string name="nav_network">Netzwerk</string>
+    <string name="nav_scan_running">Scan läuft</string>
     <string name="nav_bluetooth">Bluetooth</string>
     <string name="home_module_hint">Modul öffnen</string>
     <string name="nav_overview">Übersicht</string>

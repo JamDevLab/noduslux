@@ -68,14 +68,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun back(): Boolean {
         if (backStack.size <= 1) return false
         val left = backStack.removeAt(backStack.lastIndex)
-        // Diagnosis only: leaving a tool stops what it was doing.
-        if (left is Screen.Tool) controllerOf(left.id)?.stop()
+        if (left is Screen.Tool) leave(left.id)
         return true
     }
 
     /** Bottom bar: switching tabs leaves every open tool, so each one stops. */
     fun selectTab(root: Screen) {
-        backStack.forEach { if (it is Screen.Tool) controllerOf(it.id)?.stop() }
+        backStack.forEach { if (it is Screen.Tool) leave(it.id) }
         backStack.clear()
         backStack.add(root)
     }
@@ -83,7 +82,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** LAN/Bluetooth segment on the devices screen: replaces the screen instead of stacking it. */
     fun switchTo(id: ToolId) {
         val left = backStack.removeAt(backStack.lastIndex)
-        if (left is Screen.Tool) controllerOf(left.id)?.stop()
+        if (left is Screen.Tool) leave(left.id)
         backStack.add(Screen.Tool(id))
     }
 
@@ -132,6 +131,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val snmp = SnmpController(viewModelScope)
     val fritz = FritzController(viewModelScope, profiles)
     val igd = IgdController(viewModelScope, SsdpSearch(app))
+
+    /**
+     * Diagnosis only: leaving a tool stops what it was doing. Device and port scans are the exception:
+     * the user started them and they end by themselves, so they may finish while another screen is open.
+     */
+    private fun leave(id: ToolId) {
+        if (id != ToolId.SCAN && id != ToolId.PORTS) controllerOf(id)?.stop()
+    }
 
     private fun controllerOf(id: ToolId): Stoppable? = when (id) {
         ToolId.PING -> ping

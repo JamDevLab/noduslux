@@ -4,7 +4,7 @@
 
 Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unreleased]
+## [0.2.1] - 2026-12-23
 
 ### Neu
 
@@ -54,5 +54,6 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - BLE: Ein Tipp auf ein Gerät landet nicht mehr bei einem anderen (Zeilen nach Adresse geschlüsselt).
 - VPN-Check: Vollständiger Tunnel wird an der Abdeckung öffentlicher Adressen erkannt (etwa Tailscale-Exit-Node), ausgeschlossene Routen werden übersprungen.
 
+[0.2.1]: https://github.com/JamDevLab/noduslux/releases/tag/v0.2.1
 [0.2.0]: https://github.com/JamDevLab/noduslux/releases/tag/v0.2.0
 [0.1.0]: https://github.com/JamDevLab/noduslux/releases/tag/v0.1.0

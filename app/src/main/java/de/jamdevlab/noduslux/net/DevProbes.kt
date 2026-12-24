@@ -37,7 +37,7 @@ object DevProbes {
      */
     suspend fun mqtt(
         host: String, port: Int, tls: Boolean, user: String?, password: String?, filter: String,
-        onConnected: (MqttConnection) -> Unit, onMessage: (MqttPacket.Publish) -> Unit,
+        onConnected: (MqttConnection) -> Unit, onMessage: suspend (MqttPacket.Publish) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val raw = Socket()
         var conn: MqttConnection? = null

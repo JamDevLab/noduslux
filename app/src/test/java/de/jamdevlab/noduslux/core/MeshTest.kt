@@ -35,6 +35,15 @@ class MeshTest {
         assertTrue(box.children[2].warnings.isEmpty())
     }
 
+    @Test fun linkedSiblingsAppearOnlyOnce() {
+        fun node(id: String, role: String, links: String) =
+            """{"uid":"$id","device_name":"$id","mesh_role":"$role","node_interfaces":[{"uid":"i-$id","name":"LAN","node_links":[$links]}]}"""
+        fun link(a: String, b: String) = """{"type":"LAN","node_interface_1_uid":"i-$a","node_interface_2_uid":"i-$b"}"""
+        val box = Mesh.parse("""{"nodes":[${node("m", "master", link("m", "a") + "," + link("m", "b"))},${node("a", "slave", link("a", "b"))},${node("b", "slave", "")}]}""")!!
+        assertEquals(listOf("a", "b"), box.children.map { it.name })
+        assertTrue(box.children.all { it.children.isEmpty() })
+    }
+
     @Test fun rcpiAndMissingMaster() {
         assertEquals(-60, Mesh.rcpiToDbm(100))
         assertNull(Mesh.rcpiToDbm(255))

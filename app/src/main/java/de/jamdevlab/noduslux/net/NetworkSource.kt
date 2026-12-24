@@ -92,10 +92,11 @@ class NetworkSource(context: Context) {
         )
     }
 
-    private fun underlyingNetwork(): Network? = cm.allNetworks.firstOrNull { n ->
-        val c = cm.getNetworkCapabilities(n) ?: return@firstOrNull false
+    /** Mobile data can stay up next to Wi-Fi; Android then uses the other one. */
+    private fun underlyingNetwork(): Network? = cm.allNetworks.filter { n ->
+        val c = cm.getNetworkCapabilities(n) ?: return@filter false
         !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
+    }.minByOrNull { if (cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true) 1 else 0 }
 
     private fun underlyingCaps() = underlyingNetwork()?.let { cm.getNetworkCapabilities(it) }
     private fun underlyingLp() = underlyingNetwork()?.let { cm.getLinkProperties(it) }

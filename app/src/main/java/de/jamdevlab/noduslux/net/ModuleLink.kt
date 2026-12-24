@@ -28,6 +28,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -90,7 +91,7 @@ class BleModuleLink private constructor(private val gatt: BluetoothGatt, private
                 gatt.writeCharacteristic(rx)
             }
             // One write at a time: Android drops a write started before the last one finished.
-            if (!started || !withTimeout(5_000) { writes.receive() }) throw IOException("ble_write")
+            if (!started || withTimeoutOrNull(5_000) { writes.receive() } != true) throw IOException("ble_write")
         }
     }
 
@@ -120,7 +121,7 @@ class BleModuleLink private constructor(private val gatt: BluetoothGatt, private
                 callback,
             )
             return try {
-                kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { found.await() }
+                withTimeoutOrNull(timeoutMs) { found.await() }
             } finally {
                 runCatching { scanner.stopScan(callback) }
             }

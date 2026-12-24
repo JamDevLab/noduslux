@@ -1,5 +1,6 @@
 package de.jamdevlab.noduslux.ui
 
+import kotlinx.coroutines.isActive
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +54,7 @@ class WifiController(private val scope: CoroutineScope, private val scanner: Wif
             } catch (e: SecurityException) {
                 nets = emptyList()
             } finally {
-                running = false
+                if (isActive) running = false
             }
         }
     }
@@ -105,7 +106,7 @@ class BleController(private val scope: CoroutineScope, private val scanner: BleS
             } finally {
                 ticker.cancel()
                 publish(latest)
-                running = false
+                if (isActive) running = false
             }
         }
     }

@@ -1,5 +1,6 @@
 package de.jamdevlab.noduslux.ui
 
+import kotlinx.coroutines.isActive
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -59,7 +60,7 @@ class PingController(private val scope: CoroutineScope) : Stoppable {
             } catch (e: java.io.IOException) {
                 error = e.message ?: "error"
             } finally {
-                running = false
+                if (isActive) running = false // after stop() a new run may already own the flag
             }
         }
     }
@@ -101,7 +102,7 @@ class TraceController(private val scope: CoroutineScope, private val dnsServers:
             } catch (_: NoSuchElementException) {
                 error = "unknown_host"
             } finally {
-                running = false
+                if (isActive) running = false // after stop() a new run may already own the flag
             }
         }
     }
@@ -140,7 +141,7 @@ class PortController(private val scope: CoroutineScope) : Stoppable {
             } catch (e: java.net.UnknownHostException) {
                 error = "unknown_host"
             } finally {
-                running = false
+                if (isActive) running = false // after stop() a new run may already own the flag
             }
         }
     }
@@ -175,7 +176,7 @@ class DnsController(private val scope: CoroutineScope) : Stoppable {
             } catch (e: java.net.UnknownHostException) {
                 error = "unknown_host"
             } finally {
-                running = false
+                if (isActive) running = false // after stop() a new run may already own the flag
             }
         }
     }

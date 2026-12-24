@@ -32,6 +32,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
@@ -107,6 +108,10 @@ class BleModuleLink private constructor(private val gatt: BluetoothGatt, private
         private val TX: UUID = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e")
         private val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
+        /** GATT insufficient authentication and encryption, and Android's own GATT_AUTH_FAIL. */
+        private val NOT_PAIRED = setOf(BluetoothGatt.GATT_INSUFFICIENT_AUTHENTICATION, BluetoothGatt.GATT_INSUFFICIENT_ENCRYPTION, 0x89)
+        private const val POLL_MS = 500L
+
         /** The nearest module advertising the service, within [timeoutMs]. */
         suspend fun find(context: Context, timeoutMs: Long = 10_000): BluetoothDevice? {
             val scanner = context.getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner ?: return null
@@ -133,6 +138,7 @@ class BleModuleLink private constructor(private val gatt: BluetoothGatt, private
             val ready = CompletableDeferred<Pair<BluetoothGattCharacteristic, Int>>()
             val asm = LineAssembler()
             var mtu = 23
+            val refused = AtomicBoolean(false)
             val callback = object : BluetoothGattCallback() {
                 override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
                     if (newState == BluetoothProfile.STATE_CONNECTED) g.requestMtu(247)
@@ -155,19 +161,13 @@ class BleModuleLink private constructor(private val gatt: BluetoothGatt, private
                     val tx = service?.getCharacteristic(TX)
                     val cccd = tx?.getDescriptor(CCCD)
                     if (rx == null || tx == null || cccd == null) { ready.completeExceptionally(IOException("ble_service")); return }
-                    g.setCharacteristicNotification(tx, true)
-                    if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
-                    else {
-                        @Suppress("DEPRECATION")
-                        cccd.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-                        @Suppress("DEPRECATION")
-                        g.writeDescriptor(cccd)
-                    }
+                    subscribe(g, tx, cccd)
                 }
 
                 override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
                     val rx = g.getService(SERVICE)?.getCharacteristic(RX)
                     if (status == BluetoothGatt.GATT_SUCCESS && rx != null) ready.complete(rx to mtu)
+                    else if (status in NOT_PAIRED) refused.set(true)
                     else ready.completeExceptionally(IOException("ble_service"))
                 }
 
@@ -187,12 +187,51 @@ class BleModuleLink private constructor(private val gatt: BluetoothGatt, private
             }
             val gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
             val (rx, size) = try {
-                withTimeout(15_000) { ready.await() }
+                awaitReady(device, gatt, ready, refused)
             } catch (e: Throwable) {
                 gatt.disconnect(); gatt.close()
-                throw if (e is TimeoutCancellationException) IOException("ble_connect") else e
+                throw e
             }
             return BleModuleLink(gatt, rx, size, lines, writes)
+        }
+
+        private fun subscribe(g: BluetoothGatt, tx: BluetoothGattCharacteristic, cccd: BluetoothGattDescriptor) {
+            g.setCharacteristicNotification(tx, true)
+            if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+            else {
+                @Suppress("DEPRECATION")
+                cccd.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                @Suppress("DEPRECATION")
+                g.writeDescriptor(cccd)
+            }
+        }
+
+        /**
+         * Waits for the subscription. Firmware 0.4.0 and newer refuses it until the phone is paired. Most Android versions
+         * then ask for the PIN and repeat the write themselves; the others report the refusal and it is repeated here.
+         */
+        private suspend fun awaitReady(
+            device: BluetoothDevice, gatt: BluetoothGatt, ready: CompletableDeferred<Pair<BluetoothGattCharacteristic, Int>>, refused: AtomicBoolean,
+        ): Pair<BluetoothGattCharacteristic, Int> {
+            var pairing = false
+            var waited = 0L
+            while (true) {
+                try {
+                    withTimeoutOrNull(POLL_MS) { ready.await() }?.let { return it }
+                } catch (e: IOException) {
+                    throw if (pairing) IOException("ble_pair") else e
+                }
+                waited += POLL_MS
+                val bond = device.bondState
+                if (bond == BluetoothDevice.BOND_BONDING) pairing = true
+                else if (pairing && bond == BluetoothDevice.BOND_NONE) throw IOException("ble_pair") // wrong PIN or cancelled
+                else if (refused.getAndSet(false)) {
+                    pairing = true
+                    if (bond == BluetoothDevice.BOND_NONE) { if (!device.createBond()) throw IOException("ble_pair") }
+                    else gatt.getService(SERVICE)?.getCharacteristic(TX)?.let { tx -> tx.getDescriptor(CCCD)?.let { subscribe(gatt, tx, it) } }
+                }
+                if (waited >= if (pairing) 60_000 else 15_000) throw IOException(if (pairing) "ble_pair" else "ble_connect")
+            }
         }
     }
 }

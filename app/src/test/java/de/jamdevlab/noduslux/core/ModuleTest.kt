@@ -34,6 +34,7 @@ class ModuleProtocolTest {
         assertTrue(reply.ok)
         val info = ModuleProtocol.info(reply.body)
         assertEquals(ModuleInfo("NodusLux", "esp32", "0.1.0", 1, "24:6f:28:aa:bb:cc", listOf("scan", "survey", "ap")), info)
+        assertEquals("004711", ModuleProtocol.info(JSONObject("""{"fw":"0.4.0","pin":"004711"}""")).pin)
         val err = ModuleProtocol.parse("""{"id":4,"ok":false,"error":"busy"}""") as ModuleMessage.Reply
         assertEquals("busy", err.error)
         val ev = ModuleProtocol.parse("""{"ev":"survey","ch":6,"frames":412,"busy":137,"deauth":2}""") as ModuleMessage.Event

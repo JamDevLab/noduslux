@@ -6,6 +6,10 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Sicherheit
+
+- ESP32-Modul, Firmware 0.4.0: Bluetooth-Verbindungen brauchen eine PIN. Bisher konnte jeder in Reichweite das Modul steuern und seine Firmware ersetzen. Die App zeigt die PIN, wenn das Modul über USB-C verbunden ist.
+
 ### Behoben
 
 - MQTT: Der Topic-Baum bringt die App bei vielen Nachrichten nicht mehr zum Absturz, und ein übergroßes Paket beendet die Verbindung statt der App.

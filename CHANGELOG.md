@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Security
+
+- ESP32 module, firmware 0.4.0: Bluetooth connections need a PIN. Before, anyone in range could control the module and replace its firmware. The app shows the PIN when the module is connected over USB-C.
+
 ### Fixed
 
 - MQTT: the topic tree no longer crashes the app while many messages arrive, and an oversized packet ends the connection instead of the app.

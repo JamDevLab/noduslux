@@ -13,6 +13,10 @@ CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
 CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE=6144
 CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
 
+# Pairing with a PIN: only LE Secure Connections (legacy pairing can be cracked from a recording); bonds survive a restart.
+CONFIG_BT_NIMBLE_SM_LEGACY=n
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+
 # The protocol shares UART0 with the log: keep the log quiet so it does not split protocol lines.
 CONFIG_LOG_DEFAULT_LEVEL_WARN=y
 CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

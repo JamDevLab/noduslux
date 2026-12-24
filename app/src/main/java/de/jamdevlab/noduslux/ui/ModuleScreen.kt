@@ -63,6 +63,8 @@ private fun moduleError(code: String): String = when (code) {
     "usb_none" -> stringResource(R.string.module_err_usb_none)
     "usb_denied" -> stringResource(R.string.module_err_usb_denied)
     "ble_none" -> stringResource(R.string.module_err_ble_none)
+    "ble_connect" -> stringResource(R.string.module_err_ble_connect)
+    "ble_pair" -> stringResource(R.string.module_err_ble_pair)
     "no_hello" -> stringResource(R.string.module_err_no_hello)
     "link_lost", "closed" -> stringResource(R.string.module_err_link_lost)
     "busy" -> stringResource(R.string.module_err_busy)
@@ -163,6 +165,12 @@ private fun PageList(c: ModuleController, info: ModuleInfo) {
     }
 }
 
+/** Before an update over Bluetooth to firmware with pairing: without the PIN the module cannot be reached afterwards. */
+@Composable
+private fun PinUpdateNote(info: ModuleInfo) {
+    if (ModuleProtocol.compareVersions(info.firmware, ModuleProtocol.PIN_FIRMWARE) < 0) Text(stringResource(R.string.module_pin_update), style = MaterialTheme.typography.bodySmall)
+}
+
 @Composable
 private fun FirmwareCard(c: ModuleController, info: ModuleInfo, onFlash: () -> Unit) {
     SectionCard(stringResource(R.string.module_page_firmware)) {
@@ -183,6 +191,7 @@ private fun FirmwareCard(c: ModuleController, info: ModuleInfo, onFlash: () -> U
             Text(stringResource(R.string.module_flash_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick = onFlash, enabled = c.busy == null, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.module_flash_button, bundle.version)) }
         } else if (ota) {
+            PinUpdateNote(info)
             OutlinedButton(onClick = c.extras::update, enabled = c.busy == null, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.module_flash_button, bundle.version)) }
         } else Text(stringResource(R.string.module_update_usb), style = MaterialTheme.typography.bodySmall)
         c.extras.otaProgress?.let { p ->
@@ -253,6 +262,7 @@ private fun ConnectCard(c: ModuleController, onFlash: () -> Unit) {
             val permissions = if (Build.VERSION.SDK_INT >= 31) listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
             else listOf(Manifest.permission.ACCESS_FINE_LOCATION)
             PermissionGate(permissions, stringResource(R.string.ble_permission)) { connect() }
+            Text(stringResource(R.string.module_pin_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             connect()
             if (c.bundle != null) {
@@ -314,10 +324,15 @@ private fun ModuleCard(c: ModuleController, info: ModuleInfo, onFlash: () -> Uni
                 )
             }
             Text(stringResource(R.string.module_firmware, info.firmware) + " · " + info.mac, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            info.pin?.let {
+                Text(stringResource(R.string.module_pin, it), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.module_pin_once), style = MaterialTheme.typography.bodySmall)
+            }
             when (ModuleProtocol.state(info, c.bundle?.version)) {
                 ModuleState.UPDATE_AVAILABLE -> {
                     Text(stringResource(R.string.module_update, c.bundle?.version.orEmpty()), style = MaterialTheme.typography.bodyMedium)
                     val ota = c.kind == LinkKind.BLE && "ota" in info.caps
+                    if (ota) PinUpdateNote(info)
                     if (c.kind == LinkKind.USB || ota) Button(
                         onClick = if (ota) c.extras::update else onFlash,
                         enabled = c.busy == null,

@@ -40,6 +40,7 @@ void uart_link_start(void);
 void uart_link_write(const char *data, size_t len);
 void ble_link_start(const char *name);
 void ble_link_write(const char *data, size_t len);
+uint32_t ble_link_pin(void);  // for the next Bluetooth pairing; only ever sent over USB
 void cmd_blescan(nodus_link_t link, long id, const char *request);  // link_ble.c: advertising capture
 void ble_link_set_name(const char *name);  // advertised from the next advertising start on
 

@@ -17,6 +17,7 @@ import de.jamdevlab.noduslux.net.MqttConnection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.SocketTimeoutException
 
@@ -76,7 +77,8 @@ class MqttController(scope: CoroutineScope) : JobController(scope) {
                     onConnected = { conn = it; connected = true },
                     onMessage = { m ->
                         val (text, hex) = Mqtt.display(m.payload)
-                        receive(m.topic, text, hex, m.retain, System.currentTimeMillis())
+                        // The screen reads the tree on the main thread, so it may only change there.
+                        withContext(Dispatchers.Main) { receive(m.topic, text, hex, m.retain, System.currentTimeMillis()) }
                     },
                 )
             } finally { connected = false; conn = null }

@@ -153,6 +153,7 @@ class ModuleController(private val scope: CoroutineScope, private val app: Conte
                 val connected = c
                 scope.launch {
                     connected.closed.await()
+                    connected.close() // a pulled cable leaves the USB port open otherwise
                     if (client !== connected) return@launch
                     reset()
                     if (expectRestart) {
@@ -162,10 +163,11 @@ class ModuleController(private val scope: CoroutineScope, private val app: Conte
                     } else error = "link_lost"
                 }
             } catch (e: IOException) {
-                c?.close(); error = e.message
+                error = e.message
             } catch (_: SecurityException) {
-                c?.close(); error = "permission"
+                error = "permission"
             } finally {
+                if (c != null && client !== c) c.close() // failed, or cancelled while connecting
                 connecting = false
             }
         }

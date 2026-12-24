@@ -19,6 +19,16 @@ Protocol version: **1**.
 
   A line can span several writes or notifications; only `\n` ends it.
 
+### Pairing (since firmware 0.4.0)
+
+Both characteristics need an encrypted link that was paired with a PIN (LE Secure Connections, passkey entry; the module "displays", the phone types). Writes and subscriptions of an unpaired phone fail with "insufficient authentication", and Android then asks for the PIN.
+
+- The six-digit PIN is random. The module reports it as `pin` in the `hello` reply over USB and never over Bluetooth.
+- It is replaced after every successful pairing and after three attempts, because each attempt reveals a part of it. Reconnect over USB to read the new one.
+- The module remembers three phones, also after a restart. A fourth replaces the oldest.
+
+Firmware before 0.4.0 accepts every phone in range without pairing, including firmware updates.
+
 ## Requests, replies, events
 
 The app sends requests with a number `id` and a command `cmd`; arguments sit next to them.

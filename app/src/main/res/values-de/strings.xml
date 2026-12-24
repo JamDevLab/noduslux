@@ -325,6 +325,12 @@
     <string name="module_err_usb_none">Kein ESP32 am USB gefunden. Ein Kabel mit Datenleitungen verwenden.</string>
     <string name="module_err_usb_denied">USB-Zugriff wurde nicht erlaubt.</string>
     <string name="module_err_ble_none">Kein NodusLux-Modul in der Nähe gefunden.</string>
+    <string name="module_err_ble_connect">Keine Bluetooth-Verbindung zum Modul. War es schon gekoppelt, entferne es in den Bluetooth-Einstellungen von Android und versuche es erneut.</string>
+    <string name="module_err_ble_pair">Das Koppeln hat nicht geklappt. Verbinde das Modul über USB-C, um die aktuelle PIN zu sehen, und versuche es erneut.</string>
+    <string name="module_pin">Bluetooth-PIN: %1$s</string>
+    <string name="module_pin_once">Zum Koppeln eines Handys. Danach oder nach drei falschen Versuchen erzeugt das Modul eine neue PIN; sie erscheint nach dem nächsten Verbinden.</string>
+    <string name="module_pin_hint">Beim ersten Verbinden fragt Android nach einer PIN. Die App zeigt sie an, wenn das Modul über USB-C verbunden ist.</string>
+    <string name="module_pin_update">Nach diesem Update braucht Bluetooth eine PIN. Verbinde das Modul einmal über USB-C, um sie zu sehen.</string>
     <string name="module_err_no_hello">Das Gerät antwortet nicht. Ist die NodusLux-Firmware drauf?</string>
     <string name="module_err_link_lost">Verbindung zum Modul getrennt.</string>
     <string name="module_err_busy">Das Modul ist beschäftigt.</string>

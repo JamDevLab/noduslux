@@ -1,5 +1,6 @@
 package de.jamdevlab.noduslux.ui
 
+import kotlinx.coroutines.isActive
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +44,7 @@ abstract class JobController(protected val scope: CoroutineScope) : Stoppable {
         error = null; running = true
         job = scope.launch {
             try { block() } catch (e: java.io.IOException) { error = e.code() } catch (e: SecurityException) { error = e.code() }
-            finally { running = false }
+            finally { if (isActive) running = false } // after stop() a new run may already own the flag
         }
     }
 

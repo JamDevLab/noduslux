@@ -22,6 +22,7 @@ object Mqtt {
     private const val PUBACK = 4
     private const val SUBSCRIBE = 8
     private const val DISCONNECT = 14
+    const val MAX_PACKET = 8 * 1024 * 1024
 
     val PINGREQ = byteArrayOf(0xC0.toByte(), 0)
     val DISCONNECT_PACKET = byteArrayOf((DISCONNECT shl 4).toByte(), 0)
@@ -87,6 +88,8 @@ object Mqtt {
             shift += 7
             if (shift > 21) throw IOException("bad remaining length")
         }
+        // A length of up to 256 MB is valid MQTT, but would end the app with an out-of-memory error.
+        if (length > MAX_PACKET) throw IOException("packet too large ($length bytes)")
         val body = ByteArray(length)
         var got = 0
         while (got < length) {

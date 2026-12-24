@@ -77,6 +77,9 @@ class MqttTest {
         assertEquals("" to false, Mqtt.display(ByteArray(0)))
     }
 
+    @Test fun hugePacketIsRefusedBeforeAllocating() =
+        assertThrowsIo { Mqtt.read((bytes(0x30) + Mqtt.encodeLength(Mqtt.MAX_PACKET + 1)).inputStream()) }
+
     private fun assertThrowsIo(block: () -> Unit) {
         try { block(); throw AssertionError("expected IOException") } catch (_: IOException) {}
     }

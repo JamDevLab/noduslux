@@ -129,6 +129,10 @@ static void cmd_hello(nodus_link_t link, long id) {
              ",\"name\":\"%s\",\"board\":\"esp32\",\"fw\":\"%s\",\"proto\":%d,"
              "\"mac\":\"%02x:%02x:%02x:%02x:%02x:%02x\",\"caps\":[\"scan\",\"survey\",\"ap\",\"join\",\"dhcp\",\"iperf\",\"wol\",\"pcap\",\"beacon\",\"ota\",\"name\",\"wlog\",\"blescan\",\"ping\",\"roam\"]",
              esc, esp_app_get_description()->version, NODUS_PROTO, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    if (link == LINK_UART) {
+        size_t n = strlen(extra);
+        snprintf(extra + n, sizeof extra - n, ",\"pin\":\"%06lu\"", (unsigned long)ble_link_pin());
+    }
     reply_ok(link, id, extra);
 }
 

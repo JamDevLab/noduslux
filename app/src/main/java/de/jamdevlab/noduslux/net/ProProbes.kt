@@ -7,6 +7,7 @@ import de.jamdevlab.noduslux.core.TlsInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -77,7 +78,8 @@ object ProProbes {
             connection.connectTimeout = timeoutMs
             connection.readTimeout = timeoutMs
             connection.requestMethod = r.method
-            r.headers.forEach { (k, v) -> connection.addRequestProperty(k, v) }
+            try { r.headers.forEach { (k, v) -> connection.addRequestProperty(k, v) } }
+            catch (e: IllegalArgumentException) { throw IOException(e.message, e) } // e.g. a space in the name
             val t0 = System.nanoTime()
             r.body?.let { body ->
                 connection.doOutput = true
@@ -100,7 +102,7 @@ object ProProbes {
         }
     }
 
-    private fun readUpTo(input: InputStream, limit: Int): ByteArray {
+    internal fun readUpTo(input: InputStream, limit: Int): ByteArray {
         val out = ByteArrayOutputStream()
         val buf = ByteArray(8192)
         while (out.size() < limit) {

@@ -1,5 +1,6 @@
 package de.jamdevlab.noduslux.ui
 
+import kotlinx.coroutines.isActive
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -98,8 +99,7 @@ class ScanController(
             } catch (e: IllegalStateException) {
                 error = "save_failed"
             } finally {
-                running = false
-                progress = null
+                if (isActive) { running = false; progress = null }
             }
         }
     }

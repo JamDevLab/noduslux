@@ -69,7 +69,7 @@ class LanEnrich(
             h["ST"]?.let { st -> onInfo(ip) { it.copy(upnpTypes = (it.upnpTypes + st).distinct()) } }
             val loc = h["LOCATION"] ?: return@collect
             // Only the host's own description: a reply must not make us fetch some other address.
-            if (URL(loc).host != ip || !fetched.add(loc)) return@collect
+            if (runCatching { URL(loc).host }.getOrNull() != ip || !fetched.add(loc)) return@collect
             launch { description(loc)?.let { u -> onInfo(ip) { it.copy(upnp = u) } } }
         }
     }
@@ -79,9 +79,7 @@ class LanEnrich(
             val c = URL(location).openConnection() as HttpURLConnection
             c.connectTimeout = 1500; c.readTimeout = 1500
             try {
-                val buf = ByteArray(64 * 1024)
-                val n = c.inputStream.use { it.read(buf) }
-                UpnpDesc.parse(String(buf, 0, maxOf(n, 0), Charsets.UTF_8))
+                UpnpDesc.parse(String(c.inputStream.use { ProProbes.readUpTo(it, 64 * 1024) }, Charsets.UTF_8))
             } finally { c.disconnect() }
         }.getOrNull()
     }

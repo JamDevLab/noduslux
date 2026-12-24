@@ -4,8 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
-/** What the module reports in its `hello` reply. These fields never change meaning (protocol/README.md). */
-data class ModuleInfo(val name: String, val board: String, val firmware: String, val proto: Int, val mac: String, val caps: List<String>)
+/** What the module reports in its `hello` reply. These fields never change meaning (protocol/README.md). [pin]: for the next Bluetooth pairing, only sent over USB. */
+data class ModuleInfo(val name: String, val board: String, val firmware: String, val proto: Int, val mac: String, val caps: List<String>, val pin: String? = null)
 
 /** One network from the module's own Wi-Fi scan. */
 data class ModuleNet(val ssid: String, val bssid: String, val channel: Int, val rssi: Int, val auth: String)
@@ -25,6 +25,8 @@ enum class ModuleState { OK, UPDATE_AVAILABLE, APP_TOO_OLD }
 /** App side of protocol/README.md: one JSON object per line, the same over USB serial and BLE. */
 object ModuleProtocol {
     const val VERSION = 1
+    /** Since this firmware a Bluetooth connection needs a pairing PIN. */
+    const val PIN_FIRMWARE = "0.4.0"
 
     fun request(id: Int, cmd: String, args: Map<String, Any?> = emptyMap()): String {
         val o = JSONObject().put("id", id).put("cmd", cmd)
@@ -51,6 +53,7 @@ object ModuleProtocol {
         proto = o.optInt("proto"),
         mac = o.optString("mac"),
         caps = o.optJSONArray("caps")?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty(),
+        pin = o.optString("pin").ifEmpty { null },
     )
 
     fun net(o: JSONObject) = ModuleNet(o.optString("ssid"), o.optString("bssid"), o.optInt("ch"), o.optInt("rssi"), o.optString("auth"))

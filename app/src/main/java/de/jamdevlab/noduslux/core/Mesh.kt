@@ -84,7 +84,8 @@ object Mesh {
                 val b = ifaceNode[l.optString("node_interface_2_uid")] ?: l.optString("node_2_uid")
                 val other = if (a == uid) b else if (b == uid) a else return@mapNotNull null
                 if (other in seen || other !in byUid) null else other to l
-            }.distinctBy { it.first }.map { (c, l) -> build(c, l, weak) }
+            }.distinctBy { it.first }.onEach { seen += it.first } // siblings can be linked with each other too
+                .map { (c, l) -> build(c, l, weak) }
                 .sortedWith(compareBy({ it.role != MeshRole.SLAVE }, { it.name.lowercase() }))
             val name = n.optString("device_name").ifBlank { n.optString("device_friendly_name") }.ifBlank { uid }
             return MeshEntry(name, n.optString("device_model").takeIf { it.isNotBlank() }, role, lk, warnings, children)

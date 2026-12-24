@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "freertos/FreeRTOS.h"
+#include "esp_random.h"
 #include "esp_timer.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
@@ -10,6 +11,7 @@
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
 #include "nodus.h"
+#include "nvs.h"
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
 
@@ -26,6 +28,38 @@ static bool subscribed;
 static uint8_t own_addr_type;
 static char device_name[32];
 static line_buffer_t lb;
+
+// Pairing PIN (protocol/README.md, "Pairing"). Each attempt tells the other side how many leading bits were
+// right, and a listener learns the whole PIN of a successful one, so no PIN lives longer than that.
+#define PIN_MAX_ATTEMPTS 3
+static volatile uint32_t pin;
+static int pin_attempts;
+static bool pairing;
+
+void ble_store_config_init(void);  // NimBLE has no header for it
+
+static void new_pin(void) {
+    pin = esp_random() % 1000000;
+    pin_attempts = 0;
+    nvs_handle_t h;
+    if (nvs_open("nodus", NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_u32(h, "pin", pin) == ESP_OK) nvs_commit(h);
+    nvs_close(h);
+}
+
+static void load_pin(void) {
+    nvs_handle_t h;
+    uint32_t stored;
+    esp_err_t err = nvs_open("nodus", NVS_READONLY, &h);
+    if (err == ESP_OK) {
+        err = nvs_get_u32(h, "pin", &stored);
+        nvs_close(h);
+    }
+    if (err == ESP_OK) pin = stored;
+    else new_pin();
+}
+
+uint32_t ble_link_pin(void) { return pin; }
 
 static int rx_access(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {
     if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) return BLE_ATT_ERR_UNLIKELY;
@@ -46,8 +80,10 @@ static const struct ble_gatt_svc_def services[] = {
         .type = BLE_GATT_SVC_TYPE_PRIMARY,
         .uuid = &svc_uuid.u,
         .characteristics = (struct ble_gatt_chr_def[]){
-            {.uuid = &rx_uuid.u, .access_cb = rx_access, .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP},
-            {.uuid = &tx_uuid.u, .access_cb = tx_access, .val_handle = &tx_handle, .flags = BLE_GATT_CHR_F_NOTIFY},
+            {.uuid = &rx_uuid.u, .access_cb = rx_access,
+             .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP | BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN},
+            {.uuid = &tx_uuid.u, .access_cb = tx_access, .val_handle = &tx_handle,
+             .flags = BLE_GATT_CHR_F_NOTIFY | BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC | BLE_GATT_CHR_F_NOTIFY_INDICATE_AUTHEN},
             {0},
         },
     },
@@ -83,6 +119,7 @@ static int gap_event(struct ble_gap_event *event, void *arg) {
             if (event->connect.status == 0) {
                 conn = event->connect.conn_handle;
                 lb.len = 0;
+                pairing = false;
             } else {
                 advertise();
             }
@@ -96,6 +133,25 @@ static int gap_event(struct ble_gap_event *event, void *arg) {
         case BLE_GAP_EVENT_SUBSCRIBE:
             if (event->subscribe.attr_handle == tx_handle) subscribed = event->subscribe.cur_notify;
             break;
+        case BLE_GAP_EVENT_PASSKEY_ACTION:
+            if (event->passkey.params.action == BLE_SM_IOACT_DISP) {
+                struct ble_sm_io io = {.action = BLE_SM_IOACT_DISP, .passkey = pin};
+                pairing = true;
+                // Replaced before the last attempt is answered, so dropping the link does not save the PIN.
+                if (++pin_attempts >= PIN_MAX_ATTEMPTS) new_pin();
+                ble_sm_inject_io(event->passkey.conn_handle, &io);
+            }
+            break;
+        case BLE_GAP_EVENT_ENC_CHANGE:
+            if (pairing && event->enc_change.status == 0) new_pin();
+            pairing = false;
+            break;
+        case BLE_GAP_EVENT_REPEAT_PAIRING: {
+            // The phone forgot the module: drop the old bond, the new pairing needs the PIN again.
+            struct ble_gap_conn_desc desc;
+            if (ble_gap_conn_find(event->repeat_pairing.conn_handle, &desc) == 0) ble_store_util_delete_peer(&desc.peer_id_addr);
+            return BLE_GAP_REPEAT_PAIRING_RETRY;
+        }
         case BLE_GAP_EVENT_MTU:
             mtu = event->mtu.value;
             break;
@@ -122,12 +178,22 @@ static void host_task(void *arg) {
 void ble_link_start(const char *name) {
     strlcpy(device_name, name, sizeof device_name);
     ESP_ERROR_CHECK(nimble_port_init());
+    load_pin();  // after the radio start: only then esp_random() is a true random source
     ble_hs_cfg.sync_cb = on_sync;
+    ble_hs_cfg.store_status_cb = ble_store_util_status_rr;  // a fourth phone replaces the oldest bond
+    ble_hs_cfg.sm_io_cap = BLE_SM_IO_CAP_DISP_ONLY;
+    ble_hs_cfg.sm_bonding = 1;
+    ble_hs_cfg.sm_mitm = 1;
+    ble_hs_cfg.sm_sc = 1;
+    ble_hs_cfg.sm_sc_only = 1;
+    ble_hs_cfg.sm_our_key_dist = BLE_SM_PAIR_KEY_DIST_ENC | BLE_SM_PAIR_KEY_DIST_ID;
+    ble_hs_cfg.sm_their_key_dist = BLE_SM_PAIR_KEY_DIST_ENC | BLE_SM_PAIR_KEY_DIST_ID;
     ble_svc_gap_init();
     ble_svc_gatt_init();
     ble_gatts_count_cfg(services);
     ble_gatts_add_svcs(services);
     ble_svc_gap_device_name_set(name);
+    ble_store_config_init();
     nimble_port_freertos_init(host_task);
 }
 

@@ -1,5 +1,6 @@
 package de.jamdevlab.noduslux.ui
 
+import kotlinx.coroutines.isActive
 import android.Manifest
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -83,7 +84,7 @@ class RoamingController(private val scope: CoroutineScope, private val scanner: 
                     }
                     delay(1_000)
                 }
-            } finally { running = false }
+            } finally { if (isActive) running = false }
         }
     }
 

@@ -1,5 +1,6 @@
 package de.jamdevlab.noduslux.ui
 
+import kotlinx.coroutines.isActive
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -62,7 +63,7 @@ class TrackerController(private val scope: CoroutineScope, private val scanner: 
                     }
                 }
             } catch (e: IllegalStateException) { error = e.message } catch (e: SecurityException) { error = "permission" }
-            finally { ticker.cancel(); publish(); running = false }
+            finally { ticker.cancel(); publish(); if (isActive) running = false }
         }
     }
 

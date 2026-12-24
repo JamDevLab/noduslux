@@ -39,5 +39,5 @@ The log stays at warning level, because the protocol shares UART0 with it. `idf.
 | `main/main.c` | start, request queue, one worker, `hello`, `stop` |
 | `main/proto.c` | minimal JSON for the flat protocol messages, line assembly |
 | `main/link_uart.c` | USB link (UART0, 115200 8N1) |
-| `main/link_ble.c` | BLE link (Nordic UART Service, NimBLE) |
+| `main/link_ble.c` | BLE link (Nordic UART Service, NimBLE), pairing with a PIN |
 | `main/cmd_wifi.c` | `scan`, `survey`, test access point |

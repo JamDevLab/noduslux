@@ -4,6 +4,23 @@
 
 Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Sicherheit
+
+- ESP32-Modul, Firmware 0.4.0: Bluetooth-Verbindungen brauchen eine PIN. Bisher konnte jeder in Reichweite das Modul steuern und seine Firmware ersetzen. Die App zeigt die PIN, wenn das Modul über USB-C verbunden ist.
+
+### Behoben
+
+- MQTT: Der Topic-Baum bringt die App bei vielen Nachrichten nicht mehr zum Absturz, und ein übergroßes Paket beendet die Verbindung statt der App.
+- Gerätescan: Eine fehlerhafte Adresse in einer UPnP-Antwort bricht die Namenssuche nicht mehr für alle Geräte ab.
+- HTTP-Client: Ein ungültiger Header-Name zeigt einen Fehler, statt die App zu beenden.
+- Router: Eine fehlerhafte Adresse vom Router zeigt einen Fehler, statt die App zu beenden.
+- Mesh: Untereinander verbundene Geräte stehen nur noch einmal in der Liste.
+- ESP32-Modul: Der USB-Anschluss wird freigegeben, wenn das Kabel gezogen oder das Verbinden abgebrochen wurde, und ein Bluetooth-Schreibvorgang ohne Antwort zeigt einen Fehler.
+- Mit VPN über WLAN zeigt die Startseite nicht mehr die Mobilfunkverbindung.
+- Wird ein Werkzeug direkt nach dem Stoppen neu gestartet, bleibt die Stopp-Schaltfläche sichtbar.
+
 ## [0.2.1] - 2026-12-23
 
 ### Neu

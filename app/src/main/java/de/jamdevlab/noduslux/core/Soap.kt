@@ -1,6 +1,8 @@
 package de.jamdevlab.noduslux.core
 
+import java.io.IOException
 import java.net.URI
+import java.net.URISyntaxException
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -42,7 +44,9 @@ object Soap {
     /** The service whose type ends with [suffix] such as "WANIPConnection:1" (or contains it, for "WANIPConnection"). */
     fun find(services: List<UpnpService>, suffix: String) = services.firstOrNull { it.type.endsWith(suffix) } ?: services.firstOrNull { ":$suffix:" in it.type }
 
-    fun resolve(base: String, relative: String): String = URI(base).resolve(relative).toString()
+    /** Throws [IOException] for a malformed address; the router's answer decides what comes in here. */
+    fun resolve(base: String, relative: String): String =
+        try { URI(base).resolve(URI(relative)).toString() } catch (e: URISyntaxException) { throw IOException("bad address: $relative", e) }
 
     /** Error code for the UI; "router_fault_606" etc. Unknown codes keep their number. */
     fun faultKey(f: SoapFault) = "router_fault_${f.code}"

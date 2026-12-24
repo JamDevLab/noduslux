@@ -80,7 +80,7 @@ static const struct ble_gatt_svc_def services[] = {
         .type = BLE_GATT_SVC_TYPE_PRIMARY,
         .uuid = &svc_uuid.u,
         .characteristics = (struct ble_gatt_chr_def[]){
-            {.uuid = &rx_uuid.u, .access_cb = rx_access, 
+            {.uuid = &rx_uuid.u, .access_cb = rx_access,
              .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP | BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN},
             {.uuid = &tx_uuid.u, .access_cb = tx_access, .val_handle = &tx_handle,
              .flags = BLE_GATT_CHR_F_NOTIFY | BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC | BLE_GATT_CHR_F_NOTIFY_INDICATE_AUTHEN},

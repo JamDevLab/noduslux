@@ -4,6 +4,19 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- MQTT: the topic tree no longer crashes the app while many messages arrive, and an oversized packet ends the connection instead of the app.
+- Device scan: a malformed address in a UPnP reply no longer stops the name search for all devices.
+- HTTP client: an invalid header name shows an error instead of closing the app.
+- Router: a malformed address from the router shows an error instead of closing the app.
+- Mesh: devices linked with each other are listed once.
+- ESP32 module: the USB port is released after the cable was pulled or connecting was cancelled, and a Bluetooth write without an answer shows an error.
+- With a VPN over Wi-Fi, the home screen no longer shows the mobile connection.
+- Restarting a tool right after stopping it keeps the stop button.
+
 ## [0.2.1] - 2026-12-23
 
 ### Added
